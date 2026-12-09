@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="240" height="240">
+  <defs>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="M-2.3 16.84L6.28 13.32L10.68 15.52L15.96 9.14L26.3 6.28" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/>
+    </mask>
+    <clipPath id="low"><path d="M-2.3 16.84L6.28 13.32L10.68 15.52L15.96 9.14L26.3 6.28L26.3 30L-2.3 30Z"/></clipPath>
+  </defs>
+  <g mask="url(#gap)">
+    <circle cx="12" cy="12" r="11.2" fill="#ff9a3c"/>
+    <circle cx="12" cy="12" r="11.2" fill="#4fd1ff" clip-path="url(#low)"/>
+  </g>
+</svg>

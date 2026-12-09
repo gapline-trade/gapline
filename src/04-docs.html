@@ -1,0 +1,243 @@
+
+<style>
+/* ---------- docs ---------- */
+body.docs .nav,body.docs .tape,body.docs #howBtn,body.docs #connectBtn,body.docs .dlk{display:none}
+body.docs .bar{grid-template-columns:1fr auto}
+body.docs .bar .dl{display:flex}
+.dlb{display:none!important}body.docs .dlb{display:inline-flex!important}
+.bar .dl{display:none;align-items:center;gap:12px;color:var(--ink2);font-weight:600;font-size:14px}
+.bar .dl::before{content:"";width:1px;height:18px;background:var(--line2)}
+.dg{display:grid;grid-template-columns:200px minmax(0,680px);gap:48px;justify-content:center;padding:24px 20px 80px}
+.dside{position:sticky;top:70px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:13px;scrollbar-width:none}
+.dside .lbl{margin:16px 0 6px 8px;font-size:9.5px}
+.dside a{display:block;padding:5px 8px;border-radius:6px;color:var(--ink2);text-decoration:none}
+.dside a:hover{color:var(--ink)}.dside a.on{background:var(--hover);color:var(--ink);font-weight:600}
+.dhero{padding:28px 0 0}
+.dhero p{color:var(--ink2);font-size:16px;max-width:520px;margin:16px 0 18px}
+.dhero p .u{color:var(--up)}.dhero p .d{color:var(--down)}
+.dridge{height:150px;margin:28px -40px 0;position:relative}
+.dridge svg{width:100%;height:100%}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:drw 2.4s var(--ease) forwards}
+@keyframes drw{to{stroke-dashoffset:0}}
+.ds{padding-top:56px;scroll-margin-top:60px}
+.ds h2{font:700 26px var(--sans);margin:0 0 8px}
+.ds>p{color:var(--ink2);font-size:15.5px;margin:0 0 18px;max-width:560px}
+.ex{border:1px solid var(--line2);border-radius:var(--rl);background:var(--card);overflow:hidden}
+.ex .cap{border-top:1px solid var(--line);padding:10px 14px;font-size:12px;color:var(--muted)}.ex .cap b{color:var(--ink)}
+.dlr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.dlr:first-of-type{margin-top:16px;border-top:1px solid var(--line)}
+.dlr b{font:700 10px/1.9 var(--sans);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.eq{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px;flex-wrap:wrap}
+.eq div{padding:8px 14px;border-radius:9px;background:var(--raised);text-align:center;border:1px solid var(--line)}
+.eq div small{display:block;font:700 9.5px var(--sans);letter-spacing:.12em;color:var(--muted)}
+.eq div b{font:700 18px var(--mono)}
+.eq .pp{border-color:rgba(var(--up-rgb),.45);background:rgba(var(--up-rgb),.08)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px}
+.three>div{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(0,0,0,.15);font-size:13px;color:var(--ink2)}
+.three b{display:block;color:var(--ink);margin-bottom:4px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:18px 14px;font-size:13px}
+.flow .bx{border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--raised)}
+.flow .bx b{display:block;margin-bottom:6px}
+.flow .ar{color:var(--muted);font:600 11px var(--mono);text-align:center;line-height:1.6}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.split div{display:flex;align-items:center;justify-content:center;font:700 11px var(--mono);color:#fff;white-space:nowrap;overflow:hidden;padding:0 6px}
+.ftab{width:100%;border-collapse:collapse;font-size:13px}
+.ftab td,.ftab th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
+.ftab th{font:700 10px var(--sans);letter-spacing:.1em;color:var(--muted)}
+.ftab td:first-child,.ftab th:first-child{text-align:left;font-family:var(--sans)}
+.kbd{display:flex;gap:16px;flex-wrap:wrap;padding:14px;font-size:12.5px;color:var(--ink2)}
+.kbd kbd{font:700 11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:2px 6px;margin-right:6px;color:var(--ink)}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}.dside{display:none}.dridge{margin:28px 0 0}.three{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.dlr{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+
+<section class="route" data-route="docs">
+ <div class="dg">
+  <nav class="dside" id="dside">
+   <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your margin stays yours</a>
+   <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
+   <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
+   <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-inv">Invite</a><a href="#d-gapl">$GAPL</a>
+  </nav>
+  <article>
+   <div class="dhero">
+    <h1 class="h1">Back one market against another on Lighter</h1>
+    <p><span class="u">Long</span> what runs. <span class="d">Short</span> what lags. Read the numbers behind both sides, then open them together as one basket. Your margin never leaves your own Lighter account.</p>
+    <a class="btn sig" href="#build">Open the app</a> <a class="btn ghost" href="#d-pair">How a pair trade works</a>
+    <div class="dridge"><svg viewBox="0 0 700 150" preserveAspectRatio="none"><defs><linearGradient id="dg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#18272383"/><stop offset="1" stop-color="#0a121100"/></linearGradient><filter id="glw"><feGaussianBlur stdDeviation="4"/></filter></defs>
+     <path d="M0 150 L0 110 L60 92 L130 70 L210 96 L290 74 L380 40 L450 22 L540 96 L620 80 L700 84 L700 150Z" fill="#101b19"/>
+     <path d="M0 150 L0 120 L90 104 L170 58 L270 88 L330 102 L420 66 L500 10 L590 92 L700 88 L700 150Z" fill="url(#dg1)"/>
+     <polyline points="0,120 50,114 170,58 330,102" fill="none" stroke="var(--down)" stroke-width="7" opacity=".35" filter="url(#glw)"/>
+     <polyline class="draw" points="0,120 50,114 170,58 330,102" fill="none" stroke="var(--down)" stroke-width="2"/>
+     <polyline points="330,102 500,10 590,92 700,88" fill="none" stroke="var(--up)" stroke-width="7" opacity=".4" filter="url(#glw)"/>
+     <polyline class="draw" style="animation-delay:.5s" points="330,102 500,10 590,92 700,88" fill="none" stroke="var(--up)" stroke-width="2.2"/>
+    </svg></div>
+   </div>
+
+   <section class="ds" id="d-pair"><h2>A pair trade</h2><p>You go long one market and short another. What you make or lose is the gap between them, so the whole market does not have to rise for you to be right.</p>
+    <div class="ex"><div class="eq"><div><small>LONG</small><b class="pos">−5%</b></div><span>−</span><div><small>SHORT</small><b class="dn">−12%</b></div><span>=</span><div class="pp"><small>PAIR</small><b class="pos">+7%</b></div></div><div class="cap"><b>Example.</b> The market fell. The long side fell less than the short side, and the pair kept the difference.</div></div>
+    <div class="dlr"><b>Baskets</b><span>Each side can hold one market or several, each with its own weight.</span></div>
+    <div class="dlr"><b>Markets</b><span>Any perp on Lighter's Robinhood Chain exchange, busiest first: crypto, US stocks, pre-IPO names like SpaceX and OpenAI, ETFs, gold, silver and oil.</span></div>
+    <div class="dlr"><b>Costs</b><span>Lighter's own fee, the Gapline fee of 0.05% a side, and each leg's funding. Basket P&amp;L in the app is shown after fees.</span></div>
+   </section>
+
+   <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a wallet on Robinhood Chain, then three steps. Nothing asks your wallet for anything until you press a button.</p>
+    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or WalletConnect, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
+    <div class="dlr"><b>Fund</b><span>Deposit USDG from your Robinhood Chain wallet straight into Lighter on Robinhood Chain. No bridge. Your first deposit opens your Lighter account; the minimum is 1 USDG.</span></div>
+    <div class="dlr"><b>Enable</b><span>Sign once. The app's trading key can then trade for you and can never move money out.</span></div>
+    <div class="dlr"><b>Trade</b><span>Pick your sides and open your first basket.</span></div>
+    <div class="dlr"><b>Walkthrough</b><span>How it works, in the top bar, replays the Build tour any time.</span></div>
+   </section>
+
+   <section class="ds" id="d-safe"><h2>Your margin stays yours</h2><p>Every order runs in your own Lighter account. The keys the app holds can trade and do nothing else.</p>
+    <div class="ex"><div class="flow"><div class="bx"><b>Robinhood Chain wallet</b><span class="mut">Same address. Gas in ETH, chain ID 4663.</span></div><div class="ar">Fund →<br>← Withdraw<br><small>only by you</small></div><div class="bx"><b>Your Lighter account</b><span class="mut">USDG margin · long legs · short legs</span><br><span class="pos" style="font-size:12px">Trading key: trades, never withdraws</span></div></div></div>
+    <div class="dlr"><b>Trading key</b><span>Approved with one signature when you Enable. It places and closes orders, nothing more.</span></div>
+    <div class="dlr"><b>Where the key lives</b><span>Made in your browser and stored on this device only. Forget it any time from the account panel; Enable makes a new one.</span></div><div class="dlr"><b>Withdraw</b><span>A secure withdrawal sends USDG back to your own address on Robinhood Chain. Once Lighter posts its next batch, claim it to your wallet from the same panel.</span></div>
+    <div class="dlr"><b>The keeper</b><span>Coming soon: stops, ratio orders and rebalances that keep running with the tab closed.</span></div>
+   </section>
+
+   <section class="ds" id="d-pick"><h2>Pick sides</h2><p>Drag a card right to go long, left to go short. It flies to the side it joins.</p>
+    <div class="ex"><div class="kbd"><span><kbd>→</kbd>Long</span><span><kbd>←</kbd>Short</span><span><kbd>Space</kbd>Skip</span><span><kbd>Backspace</kbd>Undo</span><span><kbd>↓</kbd>Next page</span></div></div>
+    <div class="dlr"><b>Decks</b><span>Markets grouped by what they are, so each one meets its own kind: Majors, Stocks, Indices, Macro, Pre-IPO, DeFi, Chains, AI, Memes, Privacy.</span></div>
+    <div class="dlr"><b>A card</b><span>Price, the last 7 days, volume, funding, open interest, and how the market trades against BTC over 30 days.</span></div>
+    <div class="dlr"><b>Beside the deck</b><span>Sectors and Spikes, live. Tap any spike to load that market and take either side.</span></div>
+   </section>
+
+   <section class="ds" id="d-match"><h2>The match</h2><p>Once both sides hold a market, you get a verdict on the pair. It reads the past and forecasts nothing.</p>
+    <div class="dlr"><b>Momentum</b><span>Does the long side lead the short side, this week and this month.</span></div>
+    <div class="dlr"><b>Same game</b><span>Did the short side hedge the long side: the pair's worst day and its swings against the long side alone, over 30 days.</span></div>
+    <div class="dlr"><b>Flip</b><span>When a pair runs against its own momentum, the match offers to swap the sides.</span></div>
+   </section>
+
+   <section class="ds" id="d-term"><h2>The terminal</h2><p>Weights, size, exits and Open on one screen. Open sends every leg together.</p>
+    <div class="dlr"><b>Weights</b><span>Equal, or Balanced risk which sizes each leg by the inverse of its volatility. Or type your own %.</span></div>
+    <div class="dlr"><b>Ratio</b><span>The long side over the short side as one line, with your target and stop drawn on it.</span></div>
+    <div class="dlr"><b>Amount</b><span>From $10 up to your free margin.</span></div>
+    <div class="dlr"><b>Exits</b><span>A target and a stop as a % of the ratio. Leave one empty and it is off.</span></div>
+   </section>
+
+   <section class="ds" id="d-pf"><h2>Portfolio</h2><p>Each basket you hold is one card. Set exits with a tap, rebalance when weights drift, close when you are done.</p>
+    <div class="ex"><div style="padding:16px"><div class="split"><div style="width:44%;background:rgba(var(--down-rgb),.5)">SHORT 44%</div><div style="width:56%;background:rgba(var(--up-rgb),.6)">LONG 56%</div></div><div class="note">Target 50 / 50 · drift 6 pts</div></div><div class="cap"><b>Example.</b> The long side ran, so it now weighs more than its target. Rebalance brings it back.</div></div>
+   </section>
+
+   <section class="ds" id="d-data"><h2>The data</h2><p>Every figure carries its source and the time it was read.</p>
+    <div class="dlr"><b>Lighter</b><span>Prices, 24h change, volume, open interest, funding and daily candles for every perp on Lighter's Robinhood Chain exchange, from its public API.</span></div>
+    <div class="dlr"><b>DefiLlama</b><span>Fees and revenue by protocol, which drive the field map on the home page.</span></div>
+    <div class="dlr"><b>Robinhood Chain</b><span>Your wallet, the $GAPL token and funding flows.</span></div>
+   </section>
+
+   <section class="ds" id="d-spikes"><h2>Spikes</h2><p>Markets sitting two standard deviations or more away from their own normal. You see money moving while it moves.</p>
+    <div class="dlr"><b>24h move</b><span>Today's move against the market's own daily swings over the last 30 days.</span></div>
+    <div class="dlr"><b>Funding</b><span>Funding far from the usual rate. The side it pays collects.</span></div>
+    <div class="dlr"><b>Open interest</b><span>Open interest that is large for the volume behind it, positions piling up.</span></div>
+    <div class="dlr"><b>Keep in mind</b><span>A spike is a reading. It forecasts nothing.</span></div>
+   </section>
+
+   <section class="ds" id="d-chase"><h2>Sectors and Chase</h2><p>Which part of the market is running, each sector with its leader and its laggard.</p>
+    <div class="dlr"><b>A sector</b><span>Its average move, its open interest and funding, its leader and its laggard.</span></div>
+    <div class="dlr"><b>Chase</b><span>Loads long the leader, short the laggard. It is a trade button, not a signal.</span></div>
+    <div class="dlr"><b>Stretched</b><span>Marked when the gap is 40% or more: big gaps can close as fast as they opened.</span></div>
+   </section>
+
+   <section class="ds" id="d-mkts"><h2>Markets</h2><p>The whole board first, then one sector at a time, like for like.</p>
+    <div class="dlr"><b>Overview</b><span>Every sector sized by its volume and coloured by its move, the biggest movers, venue fees, and move against volume.</span></div>
+    <div class="dlr"><b>A sector</b><span>Every market in it with price, 24h, 7d, 30d, volume, open interest and funding.</span></div>
+   </section>
+
+   <section class="ds" id="d-ideas"><h2>Ideas</h2><p>Pairs worth a look, built from the board. Every card leads with its worst case.</p>
+    <div class="dlr"><b>Price</b><span>A sector's leader against its laggard over 7 days.</span></div>
+    <div class="dlr"><b>Carry</b><span>Two markets that move together where funding pays you to hold the pair.</span></div>
+    <div class="dlr"><b>Eyes on</b><span>A spike, paired with BTC so the move is measured against the market.</span></div>
+    <div class="dlr"><b>The board</b><span>Open to everyone for now. Once the gate switches on it asks for $GAPL held on Robinhood Chain.</span></div>
+   </section>
+
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>Post a pair as your call, in public. It is marked from the second it arrives and its worst moment stays on the record.</p>
+    <div class="dlr"><b>A call</b><span>The sides, why, what would prove it wrong, the horizon, an optional target and stop, and whether you are in the trade.</span></div>
+    <div class="dlr"><b>The record</b><span>Nothing is edited or deleted. Notes are dated, and a call closed early is marked where it closed.</span></div>
+    <div class="dlr"><b>Follow</b><span>Opens the same basket in Build. Posting calls switches on soon.</span></div>
+   </section>
+
+   <section class="ds" id="d-fees"><h2>Fees</h2><p>0.05% on each side of a trade, on top of Lighter's own fee. Most of it buys $GAPL back and burns it.</p>
+    <div class="ex"><div style="padding:16px"><div class="lbl">A trade someone referred</div><div class="split"><div style="width:30%;background:rgba(var(--down-rgb),.55)">REFERRER 30%</div><div style="width:56%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 56%</div><div style="width:14%;background:#2a3b36">14%</div></div><div class="lbl">A trade nobody referred</div><div class="split"><div style="width:80%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 80%</div><div style="width:20%;background:#2a3b36">TREASURY 20%</div></div>
+     <table class="ftab"><thead><tr><th>$1,200 basket</th><th>Lighter</th><th>Gapline 0.05%</th><th>Total</th></tr></thead><tbody><tr><td>Open</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Close</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Round trip</td><td>$0.00</td><td>$1.20</td><td>$1.20</td></tr></tbody></table></div><div class="cap">Lighter's fee shown is its Standard account rate on Robinhood Chain as of 7 Dec 2026. Today Gapline charges nothing; its fee, buybacks and burns switch on later through Lighter's partner program, which needs the trader on Lighter's Plus tier.</div></div>
+   </section>
+
+   <section class="ds" id="d-inv"><h2>Invite</h2><p>Share your link. You earn 30% of the Gapline fee on every trade from accounts it brings in.</p>
+    <div class="dlr"><b>For good</b><span>The referrer is recorded on the account's first trade and never changes. Nobody refers themselves.</span></div>
+    <div class="dlr"><b>Paid</b><span>In USDG. Invite links switch on with the Gapline fee.</span></div>
+   </section>
+
+   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>Gapline's token, on Robinhood Chain. Fees from the app go to buying it back and burning it.</p>
+    <div class="dlr"><b>Chain</b><span>Robinhood Chain, an Ethereum layer 2 on the Arbitrum stack. Chain ID 4663.</span></div>
+    <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
+    <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
+    <div class="dlr"><b>Holding</b><span>A $GAPL balance opens the full Ideas board once the gate switches on.</span></div>
+    <p class="note" style="margin-top:20px">Facts with their sources. Nothing here is a forecast or advice.</p>
+   </section>
+  </article>
+ </div>
+</section>
+
+<style>
+/* ---------- overlays ---------- */
+.wayo{position:fixed;inset:83px 0 0;z-index:35;background:#081010;display:none;overflow:auto}
+.wayo.on{display:block;animation:lens .7s var(--ease) both}
+@keyframes lens{from{clip-path:circle(0 at 92% 0)}to{clip-path:circle(150vmax at 92% 0)}}
+.wayo svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.wayo .pl{position:absolute;font-size:12px;color:var(--muted);translate:0 -100%;text-align:left;animation:pkin .7s var(--ease) both;white-space:nowrap}
+.wayo .pl b{display:block;color:var(--ink);font-size:15px}
+.wayo .pl::after{content:"";display:block;width:1px;height:34px;background:linear-gradient(var(--line2),rgba(var(--up-rgb),.6));margin:8px 0 0}
+.wayo .login{position:relative;z-index:2;width:min(360px,calc(100vw - 24px));margin:28px 0 28px 5vw}
+.wayo .x{position:absolute;right:18px;top:16px;z-index:3;width:38px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--raised);font-size:16px}
+.acsteps{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.acsteps span{font:700 10.5px var(--sans);letter-spacing:.08em;padding:4px 8px;border-radius:6px;border:1px solid var(--line2);color:var(--muted)}
+.acsteps span.done{color:var(--up);border-color:rgba(var(--up-rgb),.35)}.acsteps span.cur{color:var(--sig-ink);background:var(--up);border-color:var(--up)}
+.acwho{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}.dot.on{background:var(--up);box-shadow:0 0 8px var(--up)}
+.acrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.aclbl{display:flex;flex-direction:column;gap:6px;margin-top:12px;font:700 10px var(--sans);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.aclog{min-height:18px;margin:10px 0 0;font-size:12.5px;color:var(--ink2)}.aclog.bad{color:var(--neg)}
+.wbtn:disabled{cursor:default}
+.wayo[data-step="1"] .pl:nth-child(1) b,.wayo[data-step="2"] .pl:nth-child(2) b,.wayo[data-step="3"] .pl:nth-child(3) b{color:var(--up);text-shadow:0 0 14px rgba(var(--up-rgb),.7)}
+.wayo[data-step="3"] .pl:nth-child(-n+2) b{color:var(--ink2)}
+.mdl{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,7,6,.72);backdrop-filter:blur(4px);padding:16px}
+.mdl.on{display:grid;animation:pagein .3s both}
+.mbox{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px;position:relative;animation:pop .4s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}}
+.mbox .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line2)}
+.vd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.vd .badge{font:700 12px var(--sans);letter-spacing:.14em;padding:5px 10px;border-radius:7px}
+.mm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.mm .panel{padding:12px 14px}
+.bb{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:12.5px;margin-top:8px}
+.bb .ax{position:relative;height:14px;background:rgba(255,255,255,.04);border-radius:3px}
+.bb .ax::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.bb .ax i{position:absolute;top:2px;height:10px;border-radius:2px;animation:grow .8s var(--ease) both}
+.bb b{text-align:right;font:700 12.5px var(--mono)}
+.mch{position:relative;height:190px;margin-top:12px}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) 70px 26px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.lg input,.num{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:7px;padding:6px 8px;font:600 14px var(--mono);text-align:right;outline:0}
+.lg input:focus,.num:focus{border-color:rgba(var(--up-rgb),.5)}
+.tg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tg2 label{font:700 10px var(--sans);letter-spacing:.1em;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
+.srow:hover{background:var(--hover)}
+.tour{position:fixed;inset:0;z-index:70;display:none}
+.tour.on{display:block}
+.tour .hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(3,7,6,.7),0 0 0 2px rgba(var(--up-rgb),.7);transition:all .45s var(--ease);pointer-events:none}
+.tour .pop{position:fixed;width:280px;padding:14px 16px;border-radius:12px;background:#152320;border:1px solid var(--line2);box-shadow:0 30px 60px -20px #000;transition:all .45s var(--ease);animation:pop .35s var(--ease)}
+.tour .pop small{font:700 10px var(--mono);color:var(--up)}
+.tour .pop h4{margin:4px 0 6px;font-size:16px}
+.tour .pop p{margin:0 0 8px;font-size:13.5px;color:var(--ink2)}.tour .pop p b{color:var(--up);font-weight:600}
+.tour .pop .r{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+</style>
+
+<div class="wayo" id="wayo" role="dialog" aria-label="Start trading">
+ <svg class="bg" id="wayBg" preserveAspectRatio="none" viewBox="0 0 1200 600"></svg>
+ <div id="wayPl"></div>
+ <button class="x" id="wayX" aria-label="Close">✕</button>
+ <div class="panel login" id="wayLogin"></div>
+</div>
+<div class="mdl" id="mdl"><div class="panel mbox" id="mbox"></div></div>
+<div class="tour" id="tour"><div class="hole" id="tHole"></div><div class="pop" id="tPop"></div></div>
+<div class="toast" id="toast"></div>
+</main>

@@ -1,0 +1,161 @@
+
+/* ====== Lighter on Robinhood Chain: wallet, account, trading ======
+   Flow: connect wallet -> find Lighter RH account (first USDG deposit creates it) -> register a trading key
+   generated in this browser (one wallet signature) -> optional integrator approval -> market orders per leg.
+   The trading key can place and cancel orders and do secure withdrawals to the owner's own address only. */
+const LX={addr:null,prov:null,wname:'',acct:null,key:null,ready:false,data:null,mk:null,mkAt:0,busy:false,log:[]};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pad32=v=>BigInt(v).toString(16).padStart(64,'0');
+const padAddr=a=>a.toLowerCase().replace(/^0x/,'').padStart(64,'0');
+const randHex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const usd=n=>'$'+(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+/* wallets: EIP-6963 discovery, falling back to window.ethereum */
+const PROVS=[];
+addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d&&d.info&&!PROVS.find(p=>p.info.uuid===d.info.uuid))PROVS.push(d)});
+try{dispatchEvent(new Event('eip6963:requestProvider'))}catch(e){}
+const WMATCH={metamask:/metamask/i,rabby:/rabby/i,coinbase:/coinbase/i,robinhood:/robinhood/i};
+function pickProvider(name){const re=WMATCH[name];const p=re&&PROVS.find(p=>re.test(p.info.name||'')||re.test(p.info.rdns||''));if(p)return p.provider;
+  const e=window.ethereum;if(!e)return null;if(name==='metamask'&&e.providers){return e.providers.find(x=>x.isMetaMask)||e}if(name==='coinbase'&&e.providers){return e.providers.find(x=>x.isCoinbaseWallet)||e}return e}
+const rpc=(method,params=[])=>LX.prov.request({method,params});
+async function ensureChain(){const id=await rpc('eth_chainId');if(parseInt(id,16)===CONFIG.chainId)return;
+  try{await rpc('wallet_switchEthereumChain',[{chainId:CONFIG.chainHex}])}catch(e){if(e&&(e.code===4902||/unrecognized|not been added|unknown chain/i.test(e.message||''))){await rpc('wallet_addEthereumChain',[{chainId:CONFIG.chainHex,chainName:CONFIG.chainName,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[CONFIG.rpc],blockExplorerUrls:[CONFIG.explorer]}])}else throw e}}
+const ethCall=(to,data)=>rpc('eth_call',[{to,data},'latest']);
+async function walletTx(to,data){await ensureChain();return rpc('eth_sendTransaction',[{from:LX.addr,to,data,value:'0x0'}])}
+async function waitReceipt(h,ms=240000){const t0=Date.now();while(Date.now()-t0<ms){const r=await rpc('eth_getTransactionReceipt',[h]).catch(()=>null);if(r){if(r.status==='0x1')return r;throw new Error('The transaction failed on Robinhood Chain')}await sleep(2500)}throw new Error('Still waiting for Robinhood Chain to confirm. Check your wallet, then press the button again.')}
+async function personalSign(msg){const hx='0x'+[...new TextEncoder().encode(msg)].map(b=>b.toString(16).padStart(2,'0')).join('');return rpc('personal_sign',[hx,LX.addr])}
+async function usdgBalance(){const r=await ethCall(CONFIG.usdg,'0x70a08231'+padAddr(LX.addr));return Number(BigInt(r))/1e6}
+async function usdgAllowance(){const r=await ethCall(CONFIG.usdg,'0xdd62ed3e'+padAddr(LX.addr)+padAddr(CONFIG.lighterContract));return BigInt(r)}
+async function pendingBalance(){const r=await ethCall(CONFIG.lighterContract,'0xd1cbc64f'+padAddr(LX.addr)+pad32(CONFIG.usdgAsset));return BigInt(r)}
+/* Lighter REST */
+async function lget(p){const r=await fetch(CONFIG.api+p,{cache:'no-store'});return r.json().catch(()=>({code:r.status}))}
+async function lsend(type,info){const r=await fetch(CONFIG.api+'sendTx',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({tx_type:String(type),tx_info:info})});const j=await r.json().catch(()=>({}));if(j.code!==200)throw new Error(j.message?`Lighter: ${j.message}`:`Lighter rejected it (${j.code||r.status})`);return j}
+async function nextNonce(){const j=await lget(`nextNonce?account_index=${LX.acct}&api_key_index=${CONFIG.apiKeyIndex}`);if(typeof j.nonce!=='number')throw new Error('Could not read the account nonce from Lighter');return j.nonce}
+async function findAccount(){const j=await lget('accountsByL1Address?l1_address='+LX.addr);if(j.code===21100)return null;const a=(j.sub_accounts||[]);const m=a.find(x=>x.account_type===0)||a[0];return m?m.index:null}
+async function loadAccount(){const j=await lget('account?by=index&value='+LX.acct);LX.data=(j.accounts&&j.accounts[0])||null;return LX.data}
+async function marketMeta(){if(LX.mk&&Date.now()-LX.mkAt<60000)return LX.mk;const j=await lget('orderBookDetails');const m={};(j.order_book_details||[]).forEach(x=>{if(x.market_type==='perp'&&x.status==='active')m[x.symbol]=x});LX.mk=m;LX.mkAt=Date.now();return m}
+async function topOfBook(id){const j=await lget(`orderBookOrders?market_id=${id}&limit=1`);return {ask:+((j.asks&&j.asks[0]&&j.asks[0].price)||0),bid:+((j.bids&&j.bids[0]&&j.bids[0].price)||0)}}
+/* official Lighter signer (lighter-go web-wasm), loaded from a pinned release and checked against its published SHA-256 */
+let SIG=null;
+function signer(){if(SIG)return SIG;SIG=(async()=>{if(typeof Go!=='function')throw new Error('Signer runtime missing');const r=await fetch(CONFIG.signerUrl);if(!r.ok)throw new Error('Could not download the Lighter signer');const buf=await r.arrayBuffer();
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h!==CONFIG.signerSha256)throw new Error('The signer file failed its integrity check, so it was not loaded');
+  const go=new Go();const {instance}=await WebAssembly.instantiate(buf,go.importObject);go.run(instance);for(let i=0;i<40&&window._signerVersion!==2;i++)await sleep(25);if(window._signerVersion!==2)throw new Error('Unsupported signer version');return true})();SIG.catch(()=>{SIG=null});return SIG}
+async function scall(name,...a){await signer();const r=await window[name](...a);const o=typeof r==='function'?await r():r;if(o&&o.error)throw new Error('Signer: '+o.error);return o}
+const sselect=()=>scall('_selectClient',LX.acct,CONFIG.lighterChainId,CONFIG.apiKeyIndex);
+const keyId=()=>`gl_key_${CONFIG.lighterChainId}_${LX.addr.toLowerCase()}_${LX.acct}_${CONFIG.apiKeyIndex}`;
+async function registeredPk(){const j=await lget(`apikeys?account_index=${LX.acct}&api_key_index=${CONFIG.apiKeyIndex}`);const k=(j.api_keys||[]).find(x=>x.api_key_index===CONFIG.apiKeyIndex);return k?String(k.public_key).replace(/^0x/,'').toLowerCase():''}
+async function restoreKey(){const k=store.get(keyId(),null);if(!k)return false;const pk=await registeredPk();if(pk!==k.pk.toLowerCase())return false;await scall('_createClientByPrv',k.prv,CONFIG.lighterChainId,LX.acct,0,CONFIG.apiKeyIndex);LX.key=k;return true}
+async function registerKey(){const nonce=await nextNonce();const c=await scall('_createClient',randHex(32),CONFIG.lighterChainId,LX.acct,nonce,CONFIG.apiKeyIndex);
+  say('Sign the "Register Lighter Account" message in your wallet');const sig=await personalSign(c.body);await sselect();
+  const t=await scall('_signChangePubKey',LX.acct,sig,nonce,CONFIG.apiKeyIndex);await lsend(8,t.txInfo);say('Waiting for Lighter to register the key');
+  for(let i=0;i<40;i++){await sleep(2000);if(await registeredPk()===c.pk.toLowerCase()){LX.key={prv:c.prv,pk:c.pk};store.set(keyId(),LX.key);return}}throw new Error('Lighter has not confirmed the key yet. Press Enable again in a minute.')}
+async function approveIntegrator(){const I=CONFIG.integrator;if(!I.account)return;const done=store.get(keyId()+'_int',null);if(done&&done.a===I.account&&done.t===I.takerFee&&done.m===I.makerFee)return;
+  const nonce=await nextNonce();const exp=Date.now()+365*86400e3;await sselect();let sig='';
+  if(I.takerFee>0||I.makerFee>0){const b=await scall('_getApproveIntegratorTransaction',LX.acct,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);say('Sign the Gapline fee approval in your wallet');sig=await personalSign(b.body)}
+  const t=await scall('_signApproveIntegrator',LX.acct,sig,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);await lsend(45,t.txInfo);store.set(keyId()+'_int',{a:I.account,t:I.takerFee,m:I.makerFee})}
+/* status line */
+function say(t,bad){LX.log=[{t,bad,at:Date.now()}];const e=document.querySelector('#acLog');if(e){e.textContent=t;e.className='aclog'+(bad?' bad':'')}}
+/* state machine */
+async function connect(name){
+  const p=pickProvider(name);if(!p){toast('No browser wallet found. Open this site in a browser with MetaMask, Rabby, Coinbase Wallet or Robinhood Wallet.');return}
+  LX.prov=p;LX.wname=name;try{const acc=await rpc('eth_requestAccounts');LX.addr=acc[0];await ensureChain()}catch(e){say(e.message||'Wallet request cancelled',1);return}
+  store.set('gl_wallet',{name,addr:LX.addr});bindProviderEvents();await refreshState();
+}
+function bindProviderEvents(){if(!LX.prov||LX.prov._glb||!LX.prov.on)return;LX.prov._glb=1;LX.prov.on('accountsChanged',a=>{LX.addr=a&&a[0]||null;LX.acct=null;LX.key=null;LX.ready=false;refreshState()});LX.prov.on('chainChanged',()=>renderAccount())}
+async function refreshState(){
+  LX.ready=false;LX.key=null;LX.acct=null;LX.data=null;
+  if(!LX.addr){renderAccount();updateConnectBtn();return}
+  renderAccount('Checking your Lighter account');
+  try{LX.acct=await findAccount();if(LX.acct!==null){await loadAccount();if(await restoreKey().catch(()=>false))LX.ready=true}say('')}catch(e){say('Could not reach Lighter right now ('+(e.message||e)+'). Reopen this panel to retry.',1)}
+  renderAccount();updateConnectBtn();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
+}
+async function autoReconnect(){const w=store.get('gl_wallet',null);if(!w)return;const p=pickProvider(w.name);if(!p)return;LX.prov=p;LX.wname=w.name;
+  try{const acc=await rpc('eth_accounts');if(acc&&acc[0]&&acc[0].toLowerCase()===w.addr.toLowerCase()){LX.addr=acc[0];bindProviderEvents();await refreshState()}}catch(e){}}
+function updateConnectBtn(){const b=$('#connectBtn');b.innerHTML=LX.addr?`<span class="dot ${LX.ready?'on':''}"></span>${short(LX.addr)}`:'Connect'}
+function stepOf(){return !LX.addr?0:LX.acct===null?1:!LX.ready?2:3}
+/* account card rendered into the Connect overlay and the home card */
+function accountHTML(){const st=stepOf();
+  const steps=`<div class="acsteps">${['Wallet','Fund','Enable','Trade'].map((n,i)=>`<span class="${i<st?'done':i===st?'cur':''}">${i<st?'✓ ':''}${n}</span>`).join('')}</div>`;
+  const log=`<p class="aclog${LX.log[0]&&LX.log[0].bad?' bad':''}" id="acLog" aria-live="polite">${esc((LX.log[0]&&LX.log[0].t)||'')}</p>`;
+  if(st===0)return `<h3>Start trading</h3><p class="sub">Your margin stays in your own Lighter account on Robinhood Chain.</p>${steps}
+   <div class="wg"><button class="wbtn" data-w="metamask"><span class="wi" style="background:#f6851b">M</span>MetaMask</button><button class="wbtn" data-w="rabby"><span class="wi" style="background:#7d6bff">R</span>Rabby</button><button class="wbtn" data-w="coinbase"><span class="wi" style="background:#1652f0">C</span>Coinbase Wallet</button><button class="wbtn" data-w="robinhood"><span class="wi" style="background:#1e7a4c">H</span>Robinhood Wallet</button></div>
+   <button class="wbtn" data-w="any" style="margin-top:8px;justify-content:center">Other browser wallet</button>
+   <div class="or">coming soon</div><div class="wg"><button class="wbtn" disabled style="opacity:.5;justify-content:center">Email or Google</button><button class="wbtn" disabled style="opacity:.5;justify-content:center">WalletConnect</button></div>${log}`;
+  const head=`<div class="acwho"><span class="dot ${LX.ready?'on':''}"></span><b>${short(LX.addr)}</b><span class="note">${LX.acct!==null?'Lighter account #'+LX.acct:'No Lighter account yet'}</span><button class="lnk" data-act="disc" style="margin-left:auto;padding:4px 8px">Disconnect</button></div>${steps}`;
+  if(st===1)return `<h3>Fund</h3>${head}<p class="sub">Deposit USDG from this wallet. Your first deposit opens your Lighter account. Minimum 1 USDG; each leg of a basket needs at least $10, so start with $25 or more.</p>
+   <div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div>
+   <label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25" inputmode="decimal"></label>
+   <button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><p class="note" style="margin:8px 0 0">Two wallet confirmations: allow USDG, then deposit. Gas is paid in ETH on Robinhood Chain.</p>${log}`;
+  if(st===2)return `<h3>Enable</h3>${head}<p class="sub">One signature registers a trading key made in this browser. It can place and cancel orders and can never send your money to anyone else.</p>
+   <div class="acrow"><span class="note">Collateral</span><b class="mono">${usd(LX.data&&LX.data.collateral)}</b></div>
+   <button class="btn sig" data-act="enable" style="width:100%;margin-top:10px">Enable trading</button>
+   <button class="btn ghost sm" data-act="fund" style="width:100%;margin-top:8px">Deposit more USDG</button>${log}`;
+  const d=LX.data||{};return `<h3>Ready</h3>${head}<div class="acrow"><span class="note">Account value</span><b class="mono">${usd(d.total_asset_value||d.collateral)}</b></div><div class="acrow"><span class="note">Available</span><b class="mono">${usd(d.available_balance)}</b></div>
+   <a class="btn sig" href="#build" style="width:100%;margin-top:10px">Build a basket →</a>
+   <div class="wg" style="margin-top:8px"><button class="btn ghost sm" data-act="fund">Deposit</button><button class="btn ghost sm" data-act="wd">Withdraw</button></div>
+   <button class="lnk" data-act="forget" style="margin:10px auto 0;display:block">Forget the trading key on this device</button>${log}`}
+let FUNDMODE=false;
+function renderAccount(msg){if(msg)say(msg);const html=FUNDMODE&&LX.acct!==null?fundMoreHTML():accountHTML();['#wayLogin','#loginCard'].forEach(s=>{const e=$(s);if(e){e.innerHTML=html;bindAccount(e)}});
+  if(stepOf()===1||FUNDMODE)usdgBalance().then(b=>$$('#acBal').forEach(e=>e.textContent=b.toLocaleString('en-US',{maximumFractionDigits:2}))).catch(()=>{});wayStep(stepOf())}
+function fundMoreHTML(){return `<h3>Deposit USDG</h3><div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div><label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25"></label><button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><button class="btn ghost sm" data-act="back" style="width:100%;margin-top:8px">Back</button><p class="aclog" id="acLog"></p>`}
+function bindAccount(root){root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w));
+  root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,root,b))}
+async function act(a,root,btn){if(LX.busy&&a!=='back')return;
+  if(a==='disc'){store.set('gl_wallet',null);LX.addr=null;LX.prov=null;await refreshState();return}
+  if(a==='forget'){store.set(keyId(),null);await refreshState();say('Trading key removed from this device. Press Enable to make a new one.');return}
+  if(a==='fund'){FUNDMODE=true;renderAccount();return}if(a==='back'){FUNDMODE=false;renderAccount();return}
+  if(a==='wd'){openWithdraw();return}
+  LX.busy=true;btn.disabled=true;
+  try{
+    if(a==='deposit'){const amt=+(root.querySelector('#acAmt').value||0);if(!(amt>=1))throw new Error('Minimum deposit is 1 USDG');const units=BigInt(Math.round(amt*1e6));
+      const bal=await usdgBalance();if(bal<amt)throw new Error(`This wallet holds ${bal.toFixed(2)} USDG on Robinhood Chain`);const prevCol=LX.acct!==null?+(((await loadAccount().catch(()=>null))||{}).collateral||0):0;
+      if(await usdgAllowance()<units){say('Confirm the USDG allowance in your wallet');const h=await walletTx(CONFIG.usdg,'0x095ea7b3'+padAddr(CONFIG.lighterContract)+pad32(units));say('Waiting for the allowance to confirm');await waitReceipt(h)}
+      say('Confirm the deposit in your wallet');const h2=await walletTx(CONFIG.lighterContract,'0x8a857083'+padAddr(LX.addr)+pad32(CONFIG.usdgAsset)+pad32(0)+pad32(units));say('Deposit sent. Waiting for Robinhood Chain');await waitReceipt(h2);
+      say('Deposit confirmed. Lighter usually credits it within a few minutes');FUNDMODE=false;
+      for(let i=0;i<90;i++){const idx=await findAccount().catch(()=>null);if(idx!==null){LX.acct=idx;const d=await loadAccount().catch(()=>null);if(d&&+d.collateral>prevCol+1e-6)break}await sleep(5000)}
+      if(LX.acct===null)throw new Error('Deposit confirmed on chain, but Lighter has not credited it yet. Reopen this panel in a few minutes.');
+      LX.ready=await restoreKey().catch(()=>false);say('USDG is in your Lighter account')}
+    if(a==='enable'){say('Loading the Lighter signer');await signer();if(!(await restoreKey().catch(()=>false)))await registerKey();await approveIntegrator();LX.ready=true;await loadAccount();say('Trading is on')}
+  }catch(e){say((e&&e.message)||String(e),1)}finally{LX.busy=false;btn.disabled=false;renderAccount();updateConnectBtn()}}
+function wayStep(st){const w=$('#wayo');if(w)w.dataset.step=st}
+/* trading */
+function legPlan(meta,ref,side,notional){const sd=meta.size_decimals,pd=meta.price_decimals;const base=Math.floor(notional/ref*10**sd);const lim=side==='l'?ref*(1+CONFIG.slippage):ref*(1-CONFIG.slippage);return {base,price:Math.round(lim*10**pd),minBase:+meta.min_base_amount*10**sd,minQuote:+meta.min_quote_amount}}
+async function placeOrders(orders){ // orders: [{s,mid,base,price,isAsk,reduce}]
+  let nonce=await nextNonce();await sselect();const I=CONFIG.integrator;const out=[];
+  for(let i=0;i<orders.length;i++){const o=orders[i];try{const t=await scall('_signCreateOrder',LX.acct,o.mid,(Date.now()%1e9)*10+i,String(o.base),String(o.price),o.isAsk,1,0,o.reduce?1:0,'0',0,nonce,I.account||0,I.account?I.takerFee:0,I.account?I.makerFee:0);await lsend(14,t.txInfo);nonce++;out.push({s:o.s,ok:true})}
+    catch(e){out.push({s:o.s,ok:false,err:e.message});nonce=await nextNonce().catch(()=>nonce)}}
+  return out}
+async function tradeOpen(legs,amount,onStep){ // legs [{s,side,w}] w = share within its side, amount = total notional across both sides
+  if(!LX.ready)throw new Error('Connect and enable trading first');const mk=await marketMeta();await loadAccount();
+  const sides={l:legs.filter(x=>x.side==='l'),s:legs.filter(x=>x.side==='s')};const per=sides.s.length&&sides.l.length?amount/2:amount;
+  const orders=[];let margin=0;
+  for(const g of legs){const meta=mk[g.s];if(!meta)throw new Error(`${g.s} is not open for trading on Lighter right now`);const tb=await topOfBook(meta.market_id);const ref=g.side==='l'?(tb.ask||+meta.last_trade_price):(tb.bid||+meta.last_trade_price);if(!ref)throw new Error(`No price for ${g.s}`);
+    const notional=per*g.w;const p=legPlan(meta,ref,g.side,notional);if(notional<p.minQuote||p.base<p.minBase)throw new Error(`${g.s}: ${usd(notional)} is below Lighter's minimum order (${usd(Math.max(p.minQuote,p.minBase/10**meta.size_decimals*ref))}). Raise the amount.`);
+    margin+=notional*(+meta.default_initial_margin_fraction||5000)/10000;orders.push({s:g.s,mid:meta.market_id,base:p.base,price:p.price,isAsk:g.side==='l'?0:1,reduce:false})}
+  const avail=+(LX.data&&LX.data.available_balance)||0;if(margin>avail*1.02)throw new Error(`This basket needs about ${usd(margin)} of margin and ${usd(avail)} is available. Deposit more or lower the amount.`);
+  onStep&&onStep(`Sending ${orders.length} orders to Lighter`);const res=await placeOrders(orders);
+  store.set('gl_baskets_'+LX.acct,[{id:Date.now(),at:new Date().toISOString(),legs:legs.map(g=>({s:g.s,side:g.side,w:g.w})),amt:amount}].concat(store.get('gl_baskets_'+LX.acct,[])).slice(0,40));
+  return res}
+async function closeMarkets(symbols){const mk=await marketMeta();const d=await loadAccount();const orders=[];
+  for(const p of (d.positions||[])){if(!symbols.includes(p.symbol)||!(+p.position))continue;const meta=mk[p.symbol];if(!meta)continue;const tb=await topOfBook(meta.market_id);const long=p.sign===1;const ref=long?(tb.bid||+meta.last_trade_price):(tb.ask||+meta.last_trade_price);
+    const base=Math.round(Math.abs(+p.position)*10**meta.size_decimals);const lim=long?ref*(1-CONFIG.slippage*2):ref*(1+CONFIG.slippage*2);orders.push({s:p.symbol,mid:meta.market_id,base,price:Math.round(lim*10**meta.price_decimals),isAsk:long?1:0,reduce:true})}
+  if(!orders.length)throw new Error('No open position in those markets');return placeOrders(orders)}
+function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px">Withdraw USDG</h3><p class="note" style="color:var(--ink2);margin:0 0 12px">A secure withdrawal sends USDG back to ${short(LX.addr)} on Robinhood Chain. It waits for Lighter's next batch on chain, then you claim it here.</p>
+  <div class="acrow"><span class="note">Available</span><b class="mono">${usd(d.available_balance)}</b></div><label class="aclbl">Amount, USDG<input class="num" id="wdAmt" type="number" min="1" step="1" value="${Math.floor(+d.available_balance||0)}"></label>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sig" id="wdGo">Withdraw</button><button class="btn ghost" id="wdClaim">Claim to wallet</button></div><p class="aclog" id="wdLog"></p>`);
+  const log=(t,b)=>{const e=$('#wdLog');e.textContent=t;e.className='aclog'+(b?' bad':'')};
+  pendingBalance().then(v=>{if(v>0n)log(`Ready to claim: ${(Number(v)/1e6).toFixed(2)} USDG`)}).catch(()=>{});
+  $('#wdGo').onclick=async()=>{try{const amt=+$('#wdAmt').value;if(!(amt>=1))throw new Error('Minimum is 1 USDG');if(amt>(+d.available_balance||0))throw new Error('More than your available balance');const n=await nextNonce();await sselect();const t=await scall('_signWithdraw',LX.acct,CONFIG.usdgAsset,0,String(Math.round(amt*1e6)),n);await lsend(13,t.txInfo);log('Withdrawal sent to Lighter. Claim it here once Lighter posts its next batch, usually within a few hours.')}catch(e){log(e.message,1)}};
+  $('#wdClaim').onclick=async()=>{try{const v=await pendingBalance();if(v===0n)throw new Error('Nothing to claim yet');const h=await walletTx(CONFIG.lighterContract,'0x2f25807e'+padAddr(LX.addr)+pad32(CONFIG.usdgAsset)+pad32(v));log('Claim sent. Waiting for Robinhood Chain');await waitReceipt(h);log('Claimed to your wallet')}catch(e){log(e.message,1)}}}
+/* live positions for Positions and Portfolio */
+async function livePositionsHTML(){const d=await loadAccount();if(!d)return '<p class="note">Could not read your Lighter account.</p>';
+  const pos=(d.positions||[]).filter(p=>+p.position);const up=pos.reduce((a,p)=>a+(+p.unrealized_pnl||0),0);
+  const bs=store.get('gl_baskets_'+LX.acct,[]);const open=new Set(pos.map(p=>p.symbol));
+  const rows=pos.map(p=>`<tr><td>${coin(p.symbol)} ${esc(p.symbol)}</td><td class="${p.sign===1?'pos':'dn'}">${p.sign===1?'Long':'Short'}</td><td>${esc(p.position)}</td><td>${esc(p.avg_entry_price)}</td><td>${usd(Math.abs(+p.position_value))}</td><td class="${+p.unrealized_pnl>=0?'pos':'neg'}">${usd(p.unrealized_pnl)}</td><td><button class="btn ghost sm" data-close="${esc(p.symbol)}">Close</button></td></tr>`).join('');
+  const baskets=bs.filter(b=>b.legs.some(g=>open.has(g.s))).map(b=>{const pn=pos.filter(p=>b.legs.some(g=>g.s===p.symbol)).reduce((a,p)=>a+(+p.unrealized_pnl||0),0);return `<div class="panel"><div><div style="display:flex;gap:6px;flex-wrap:wrap">${chips(b.legs.filter(g=>g.side==='l').map(g=>g.s),'l')}${chips(b.legs.filter(g=>g.side==='s').map(g=>g.s),'s')}</div><small>Opened ${new Date(b.at).toLocaleString()} · ${usd(b.amt)}</small></div><div class="mono ${pn>=0?'pos':'neg'}" style="font-weight:700">${usd(pn)}</div><button class="btn ghost sm" data-closeb="${b.legs.map(g=>g.s).join(',')}">Close basket</button></div>`}).join('');
+  return `<div class="st3" style="margin:0 0 12px"><div class="panel"><div class="lbl">Account value</div><b>${usd(d.total_asset_value||d.collateral)}</b><span class="note">Lighter #${LX.acct}</span></div><div class="panel"><div class="lbl">Available</div><b>${usd(d.available_balance)}</b><span class="note">free margin</span></div><div class="panel"><div class="lbl">Unrealized</div><b class="${up>=0?'pos':'neg'}">${usd(up)}</b><span class="note">${pos.length} open positions</span></div></div>
+   ${baskets?`<div class="lbl" style="margin:6px 0 8px">Baskets</div><div class="trk" style="margin:0 0 14px">${baskets}</div>`:''}
+   <div class="panel" style="padding:10px 14px"><div class="lbl" style="color:var(--ink)">Positions on Lighter</div>${pos.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Value</th><th>Unrealized</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">No open positions.</p>'}</div><p class="aclog" id="posLog"></p>`}
+function bindLive(root){const log=(t,b)=>{const e=root.querySelector('#posLog');if(e){e.textContent=t;e.className='aclog'+(b?' bad':'')}};
+  const run=async(syms)=>{try{log('Closing '+syms.join(', '));const r=await closeMarkets(syms);const bad=r.filter(x=>!x.ok);log(bad.length?bad.map(x=>x.s+': '+x.err).join(' · '):'Close orders sent',bad.length>0);setTimeout(()=>RENDER[CUR]&&RENDER[CUR](),2500)}catch(e){log(e.message,1)}};
+  root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>run([b.dataset.close]));root.querySelectorAll('[data-closeb]').forEach(b=>b.onclick=()=>run(b.dataset.closeb.split(',')))}
