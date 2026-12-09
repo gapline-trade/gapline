@@ -684,7 +684,7 @@ body.docs .bar .dl{display:flex}
    </section>
 
    <section class="ds" id="d-safe"><h2>Your funds, your account</h2><p>Orders execute inside your own Lighter account. The app's key is limited to trading, and withdrawals only go back to you.</p>
-    <div class="ex"><div class="flow"><div class="bx"><b>Robinhood Chain wallet</b><span class="mut">Same address. Gas in ETH, chain ID 4663.</span></div><div class="ar">Fund →<br>← Withdraw<br><small>only by you</small></div><div class="bx"><b>Your Lighter account</b><span class="mut">USDG margin · long legs · short legs</span><br><span class="pos" style="font-size:12px">Trading key: trades, never withdraws</span></div></div></div>
+    <div class="ex"><div class="flow"><div class="bx"><b>Robinhood Chain wallet</b><span class="mut">Same address. Gas in ETH, chain ID 4663.</span></div><div class="ar">Fund →<br>← Withdraw<br><small>only by you</small></div><div class="bx"><b>Your Lighter account</b><span class="mut">USDG margin · long legs · short legs</span><br><span class="pos" style="font-size:12px">Trading key: trades; withdrawals return to you</span></div></div></div>
     <div class="dlr"><b>Trading key</b><span>Created with a single signature during Enable. Its job is placing and closing orders.</span></div>
     <div class="dlr"><b>Where the key lives</b><span>Made in your browser and stored on this device only. Forget it any time from the account panel; Enable makes a new one.</span></div><div class="dlr"><b>Withdraw</b><span>A secure withdrawal sends USDG back to your own address on Robinhood Chain. Once Lighter posts its next batch, claim it to your wallet from the same panel.</span></div>
     <div class="dlr"><b>The keeper</b><span>Coming soon: stops, ratio orders and rebalancing that run even after you close the tab.</span></div>
@@ -2024,7 +2024,7 @@ const TOUR=[
  ['#tourSectors','Sectors','Sectors sorted by how their markets moved. Chase pairs the top market with the bottom one.'],
  ['#tourSpikes','Spikes','Markets doing something unusual in price, funding or open interest. A reading, not a forecast.'],
  ['#nav','The rest of the app','Ideas: ready-made pairs. Markets: the board in depth. Positions: your baskets.'],
- ['#connectBtn','Connect to trade','Browsing needs no wallet. The trading key you approve can never withdraw your funds.'],
+ ['#connectBtn','Connect to trade','Browsing needs no wallet. The trading key you approve can trade, and withdrawals only go back to your wallet.'],
  [null,"You're set",'Keys: → long, ← short, space skip, ↓ next page.<br>Nothing here is advice: it is the data, laid out to read.']];
 let TI=0;
 function maybeTour(){if(store.get('lb_tour',0)||$('#mdl').classList.contains('on')||CUR!=='build')return;startTour()}

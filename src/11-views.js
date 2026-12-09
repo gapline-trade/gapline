@@ -257,7 +257,7 @@ const TOUR=[
  ['#tourSectors','Sectors','Sectors sorted by how their markets moved. Chase pairs the top market with the bottom one.'],
  ['#tourSpikes','Spikes','Markets doing something unusual in price, funding or open interest. A reading, not a forecast.'],
  ['#nav','The rest of the app','Ideas: ready-made pairs. Markets: the board in depth. Positions: your baskets.'],
- ['#connectBtn','Connect to trade','Browsing needs no wallet. The trading key you approve can never withdraw your funds.'],
+ ['#connectBtn','Connect to trade','Browsing needs no wallet. The trading key you approve can trade, and withdrawals only go back to your wallet.'],
  [null,"You're set",'Keys: → long, ← short, space skip, ↓ next page.<br>Nothing here is advice: it is the data, laid out to read.']];
 let TI=0;
 function maybeTour(){if(store.get('lb_tour',0)||$('#mdl').classList.contains('on')||CUR!=='build')return;startTour()}
