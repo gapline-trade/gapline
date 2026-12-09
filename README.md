@@ -27,7 +27,7 @@ The whole app is one static page. It runs in your browser and talks directly to 
 
 ## How trading works
 
-1. **Connect** a wallet (MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or any browser wallet). Gapline switches it to Robinhood Chain (chain ID 4663).
+1. **Connect** a wallet (MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or any browser wallet). Gapline switches it to Robinhood Chain (chain ID 4663).
 2. **Fund** your own Lighter account by depositing USDG on Robinhood Chain into the Lighter contract. Your margin stays in your Lighter account.
 3. **Enable** trading with one wallet signature. This registers a Lighter API key (slot 222) that signs orders from this browser. Withdrawals signed with it can only go back to your own wallet address.
 4. **Trade.** Each leg of a basket is sent to Lighter as a market order (IOC, up to 1% slippage). Closing sends reduce-only orders for every leg.

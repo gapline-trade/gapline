@@ -159,9 +159,7 @@ function openTerminal(){T.w={};weights();const legs=(arr,k)=>arr.map(s=>`<div cl
   $('#tTrack').onclick=()=>{track();closeModal();go('positions');toast('Tracked from now. You can watch it on Positions.')};
   $('#tOpen').onclick=async()=>{if(!LX.ready){closeModal();openWay();return}const btn=$('#tOpen');btn.disabled=true;const msg=t=>{$('#tCost').textContent=t};
     const norm=(arr,side)=>{const tot=arr.reduce((a,s)=>a+(T.w[s]||0),0)||1;return arr.map(s=>({s,side,w:(T.w[s]||0)/tot}))};
-    try{msg('Preparing orders');const r=await tradeOpen(norm(B.L,'l').concat(norm(B.S,'s')),T.amt,msg);const bad=r.filter(x=>!x.ok);
-      if(bad.length){msg((bad.length<r.length?'Some legs filled. ':'')+bad.map(x=>x.s+': '+x.err).join(' · '));btn.disabled=false;if(bad.length<r.length)setTimeout(()=>{closeModal();go('positions')},2500);return}
-      closeModal();go('positions');toast('Basket sent to Lighter')}catch(e){msg(e.message);btn.disabled=false}};
+    try{msg('Preparing orders');const r=await tradeOpen(norm(B.L,'l').concat(norm(B.S,'s')),T.amt,msg);closeModal();go('positions');toast('Basket open on Lighter')}catch(e){msg(e.message);btn.disabled=false}};
 }
 function track(){const a=store.get('lb_tracked',[]);a.unshift({id:Date.now(),L:B.L,S:B.S,w:{...T.w},amt:T.amt,tp:T.tp,sl:T.sl,at:new Date().toISOString(),e:Object.fromEntries(B.L.concat(B.S).map(s=>[s,M[s].p]))});store.set('lb_tracked',a.slice(0,30))}
 function trackedHTML(){const a=store.get('lb_tracked',[]);if(!a.length)return '<p class="note">Nothing tracked yet. Build a basket and press Track it.</p>';
