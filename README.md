@@ -46,7 +46,7 @@ See [SECURITY.md](SECURITY.md) to report a problem.
 You need [Node.js](https://nodejs.org) 18 or newer. No packages to install.
 
 ```bash
-git clone https://github.com/<your-account>/gapline.git
+git clone https://github.com/gapline-trade/gapline.git
 cd gapline
 npm run build
 ```

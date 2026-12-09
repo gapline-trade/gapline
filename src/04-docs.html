@@ -53,7 +53,7 @@ body.docs .bar .dl{display:flex}
 <section class="route" data-route="docs">
  <div class="dg">
   <nav class="dside" id="dside">
-   <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your margin stays yours</a>
+   <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
    <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
    <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-inv">Invite</a><a href="#d-gapl">$GAPL</a>
@@ -61,7 +61,7 @@ body.docs .bar .dl{display:flex}
   <article>
    <div class="dhero">
     <h1 class="h1">Back one market against another on Lighter</h1>
-    <p><span class="u">Long</span> what runs. <span class="d">Short</span> what lags. Read the numbers behind both sides, then open them together as one basket. Your margin never leaves your own Lighter account.</p>
+    <p><span class="u">Long</span> the market you expect to outperform. <span class="d">Short</span> the one you expect to lag. Check the numbers on both, then open them together as one basket. Your funds stay in your own Lighter account.</p>
     <a class="btn sig" href="#build">Open the app</a> <a class="btn ghost" href="#d-pair">How a pair trade works</a>
     <div class="dridge"><svg viewBox="0 0 700 150" preserveAspectRatio="none"><defs><linearGradient id="dg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#18272383"/><stop offset="1" stop-color="#0a121100"/></linearGradient><filter id="glw"><feGaussianBlur stdDeviation="4"/></filter></defs>
      <path d="M0 150 L0 110 L60 92 L130 70 L210 96 L290 74 L380 40 L450 22 L540 96 L620 80 L700 84 L700 150Z" fill="#101b19"/>
@@ -73,50 +73,50 @@ body.docs .bar .dl{display:flex}
     </svg></div>
    </div>
 
-   <section class="ds" id="d-pair"><h2>A pair trade</h2><p>You go long one market and short another. What you make or lose is the gap between them, so the whole market does not have to rise for you to be right.</p>
-    <div class="ex"><div class="eq"><div><small>LONG</small><b class="pos">−5%</b></div><span>−</span><div><small>SHORT</small><b class="dn">−12%</b></div><span>=</span><div class="pp"><small>PAIR</small><b class="pos">+7%</b></div></div><div class="cap"><b>Example.</b> The market fell. The long side fell less than the short side, and the pair kept the difference.</div></div>
-    <div class="dlr"><b>Baskets</b><span>Each side can hold one market or several, each with its own weight.</span></div>
+   <section class="ds" id="d-pair"><h2>A pair trade</h2><p>A pair trade has two sides, a long and a short. Your result depends on how one moves relative to the other, so you can be right even when the whole market drops.</p>
+    <div class="ex"><div class="eq"><div><small>LONG</small><b class="pos">−5%</b></div><span>−</span><div><small>SHORT</small><b class="dn">−12%</b></div><span>=</span><div class="pp"><small>PAIR</small><b class="pos">+7%</b></div></div><div class="cap"><b>Example.</b> Everything dropped, but the short dropped further than the long, so the basket finished ahead.</div></div>
+    <div class="dlr"><b>Baskets</b><span>A side isn't limited to one market: add several and give each its own weight.</span></div>
     <div class="dlr"><b>Markets</b><span>Any perp on Lighter's Robinhood Chain exchange, busiest first: crypto, US stocks, pre-IPO names like SpaceX and OpenAI, ETFs, gold, silver and oil.</span></div>
-    <div class="dlr"><b>Costs</b><span>Lighter's own fee, the Gapline fee of 0.05% a side, and each leg's funding. Basket P&amp;L in the app is shown after fees.</span></div>
+    <div class="dlr"><b>Costs</b><span>Lighter charges its own fee, Gapline adds 0.05% per side, and every leg pays or earns funding. The P&amp;L you see already has fees taken out.</span></div>
    </section>
 
-   <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a wallet on Robinhood Chain, then three steps. Nothing asks your wallet for anything until you press a button.</p>
+   <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
     <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or WalletConnect, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
     <div class="dlr"><b>Fund</b><span>Deposit USDG from your Robinhood Chain wallet straight into Lighter on Robinhood Chain. No bridge. Your first deposit opens your Lighter account; the minimum is 1 USDG.</span></div>
-    <div class="dlr"><b>Enable</b><span>Sign once. The app's trading key can then trade for you and can never move money out.</span></div>
-    <div class="dlr"><b>Trade</b><span>Pick your sides and open your first basket.</span></div>
-    <div class="dlr"><b>Walkthrough</b><span>How it works, in the top bar, replays the Build tour any time.</span></div>
+    <div class="dlr"><b>Enable</b><span>One signature sets up a trading key. It opens and closes trades, and any withdrawal goes back to your own wallet.</span></div>
+    <div class="dlr"><b>Trade</b><span>Choose a long and a short, then open your first basket.</span></div>
+    <div class="dlr"><b>Walkthrough</b><span>Want the Build walkthrough again? Use the How it works button at the top.</span></div>
    </section>
 
-   <section class="ds" id="d-safe"><h2>Your margin stays yours</h2><p>Every order runs in your own Lighter account. The keys the app holds can trade and do nothing else.</p>
+   <section class="ds" id="d-safe"><h2>Your funds, your account</h2><p>Orders execute inside your own Lighter account. The app's key is limited to trading, and withdrawals only go back to you.</p>
     <div class="ex"><div class="flow"><div class="bx"><b>Robinhood Chain wallet</b><span class="mut">Same address. Gas in ETH, chain ID 4663.</span></div><div class="ar">Fund →<br>← Withdraw<br><small>only by you</small></div><div class="bx"><b>Your Lighter account</b><span class="mut">USDG margin · long legs · short legs</span><br><span class="pos" style="font-size:12px">Trading key: trades, never withdraws</span></div></div></div>
-    <div class="dlr"><b>Trading key</b><span>Approved with one signature when you Enable. It places and closes orders, nothing more.</span></div>
+    <div class="dlr"><b>Trading key</b><span>Created with a single signature during Enable. Its job is placing and closing orders.</span></div>
     <div class="dlr"><b>Where the key lives</b><span>Made in your browser and stored on this device only. Forget it any time from the account panel; Enable makes a new one.</span></div><div class="dlr"><b>Withdraw</b><span>A secure withdrawal sends USDG back to your own address on Robinhood Chain. Once Lighter posts its next batch, claim it to your wallet from the same panel.</span></div>
-    <div class="dlr"><b>The keeper</b><span>Coming soon: stops, ratio orders and rebalances that keep running with the tab closed.</span></div>
+    <div class="dlr"><b>The keeper</b><span>Coming soon: stops, ratio orders and rebalancing that run even after you close the tab.</span></div>
    </section>
 
-   <section class="ds" id="d-pick"><h2>Pick sides</h2><p>Drag a card right to go long, left to go short. It flies to the side it joins.</p>
+   <section class="ds" id="d-pick"><h2>Pick sides</h2><p>Swipe right for long, left for short. The card lands on that side.</p>
     <div class="ex"><div class="kbd"><span><kbd>→</kbd>Long</span><span><kbd>←</kbd>Short</span><span><kbd>Space</kbd>Skip</span><span><kbd>Backspace</kbd>Undo</span><span><kbd>↓</kbd>Next page</span></div></div>
     <div class="dlr"><b>Decks</b><span>Markets grouped by what they are, so each one meets its own kind: Majors, Stocks, Indices, Macro, Pre-IPO, DeFi, Chains, AI, Memes, Privacy.</span></div>
     <div class="dlr"><b>A card</b><span>Price, the last 7 days, volume, funding, open interest, and how the market trades against BTC over 30 days.</span></div>
     <div class="dlr"><b>Beside the deck</b><span>Sectors and Spikes, live. Tap any spike to load that market and take either side.</span></div>
    </section>
 
-   <section class="ds" id="d-match"><h2>The match</h2><p>Once both sides hold a market, you get a verdict on the pair. It reads the past and forecasts nothing.</p>
-    <div class="dlr"><b>Momentum</b><span>Does the long side lead the short side, this week and this month.</span></div>
-    <div class="dlr"><b>Same game</b><span>Did the short side hedge the long side: the pair's worst day and its swings against the long side alone, over 30 days.</span></div>
-    <div class="dlr"><b>Flip</b><span>When a pair runs against its own momentum, the match offers to swap the sides.</span></div>
+   <section class="ds" id="d-match"><h2>The match</h2><p>With a market on each side, Gapline scores the pair using past data only. No predictions.</p>
+    <div class="dlr"><b>Momentum</b><span>Is the long side ahead of the short side over the last week and month?</span></div>
+    <div class="dlr"><b>Same game</b><span>How well the short protected the long: the worst single day for the pair and its volatility versus holding the long alone, over 30 days.</span></div>
+    <div class="dlr"><b>Flip</b><span>If the pair is moving the wrong way, the match suggests flipping long and short.</span></div>
    </section>
 
-   <section class="ds" id="d-term"><h2>The terminal</h2><p>Weights, size, exits and Open on one screen. Open sends every leg together.</p>
+   <section class="ds" id="d-term"><h2>The terminal</h2><p>Set weights, size and exits in one place. Open fires every leg at once.</p>
     <div class="dlr"><b>Weights</b><span>Equal, or Balanced risk which sizes each leg by the inverse of its volatility. Or type your own %.</span></div>
-    <div class="dlr"><b>Ratio</b><span>The long side over the short side as one line, with your target and stop drawn on it.</span></div>
+    <div class="dlr"><b>Ratio</b><span>A single line of long divided by short, with your target and stop marked on it.</span></div>
     <div class="dlr"><b>Amount</b><span>From $10 up to your free margin.</span></div>
-    <div class="dlr"><b>Exits</b><span>A target and a stop as a % of the ratio. Leave one empty and it is off.</span></div>
+    <div class="dlr"><b>Exits</b><span>Pick a target and a stop, each as a % change in the ratio. Leave a field blank to skip that exit.</span></div>
    </section>
 
-   <section class="ds" id="d-pf"><h2>Portfolio</h2><p>Each basket you hold is one card. Set exits with a tap, rebalance when weights drift, close when you are done.</p>
-    <div class="ex"><div style="padding:16px"><div class="split"><div style="width:44%;background:rgba(var(--down-rgb),.5)">SHORT 44%</div><div style="width:56%;background:rgba(var(--up-rgb),.6)">LONG 56%</div></div><div class="note">Target 50 / 50 · drift 6 pts</div></div><div class="cap"><b>Example.</b> The long side ran, so it now weighs more than its target. Rebalance brings it back.</div></div>
+   <section class="ds" id="d-pf"><h2>Portfolio</h2><p>Every open basket gets its own card. Tap to set exits, rebalance as weights shift, and close whenever you like.</p>
+    <div class="ex"><div style="padding:16px"><div class="split"><div style="width:44%;background:rgba(var(--down-rgb),.5)">SHORT 44%</div><div style="width:56%;background:rgba(var(--up-rgb),.6)">LONG 56%</div></div><div class="note">Target 50 / 50 · drift 6 pts</div></div><div class="cap"><b>Example.</b> The long side rallied and grew past its target weight. Rebalancing trims it back.</div></div>
    </section>
 
    <section class="ds" id="d-data"><h2>The data</h2><p>Every figure carries its source and the time it was read.</p>
@@ -129,49 +129,49 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>24h move</b><span>Today's move against the market's own daily swings over the last 30 days.</span></div>
     <div class="dlr"><b>Funding</b><span>Funding far from the usual rate. The side it pays collects.</span></div>
     <div class="dlr"><b>Open interest</b><span>Open interest that is large for the volume behind it, positions piling up.</span></div>
-    <div class="dlr"><b>Keep in mind</b><span>A spike is a reading. It forecasts nothing.</span></div>
+    <div class="dlr"><b>Keep in mind</b><span>A spike shows what is happening now, not what happens next.</span></div>
    </section>
 
-   <section class="ds" id="d-chase"><h2>Sectors and Chase</h2><p>Which part of the market is running, each sector with its leader and its laggard.</p>
-    <div class="dlr"><b>A sector</b><span>Its average move, its open interest and funding, its leader and its laggard.</span></div>
-    <div class="dlr"><b>Chase</b><span>Loads long the leader, short the laggard. It is a trade button, not a signal.</span></div>
+   <section class="ds" id="d-chase"><h2>Sectors and Chase</h2><p>See which sectors are moving, with the top and bottom market in each.</p>
+    <div class="dlr"><b>A sector</b><span>Average move, open interest, funding, and the best and worst market in the sector.</span></div>
+    <div class="dlr"><b>Chase</b><span>Sets up long the top market, short the bottom one. It opens a trade, it doesn't recommend one.</span></div>
     <div class="dlr"><b>Stretched</b><span>Marked when the gap is 40% or more: big gaps can close as fast as they opened.</span></div>
    </section>
 
-   <section class="ds" id="d-mkts"><h2>Markets</h2><p>The whole board first, then one sector at a time, like for like.</p>
-    <div class="dlr"><b>Overview</b><span>Every sector sized by its volume and coloured by its move, the biggest movers, venue fees, and move against volume.</span></div>
+   <section class="ds" id="d-mkts"><h2>Markets</h2><p>Start with every market, then drill into one sector to compare similar names.</p>
+    <div class="dlr"><b>Overview</b><span>Sectors sized by volume and colored by move, plus top movers, venue fees and a move-versus-volume chart.</span></div>
     <div class="dlr"><b>A sector</b><span>Every market in it with price, 24h, 7d, 30d, volume, open interest and funding.</span></div>
    </section>
 
-   <section class="ds" id="d-ideas"><h2>Ideas</h2><p>Pairs worth a look, built from the board. Every card leads with its worst case.</p>
+   <section class="ds" id="d-ideas"><h2>Ideas</h2><p>Pair ideas generated from live data. Each card shows the downside first.</p>
     <div class="dlr"><b>Price</b><span>A sector's leader against its laggard over 7 days.</span></div>
-    <div class="dlr"><b>Carry</b><span>Two markets that move together where funding pays you to hold the pair.</span></div>
+    <div class="dlr"><b>Carry</b><span>Two correlated markets with funding that pays you for holding the pair.</span></div>
     <div class="dlr"><b>Eyes on</b><span>A spike, paired with BTC so the move is measured against the market.</span></div>
-    <div class="dlr"><b>The board</b><span>Open to everyone for now. Once the gate switches on it asks for $GAPL held on Robinhood Chain.</span></div>
+    <div class="dlr"><b>The board</b><span>Free for everyone right now. Later, full access will require holding $GAPL on Robinhood Chain.</span></div>
    </section>
 
-   <section class="ds" id="d-calls"><h2>Calls</h2><p>Post a pair as your call, in public. It is marked from the second it arrives and its worst moment stays on the record.</p>
-    <div class="dlr"><b>A call</b><span>The sides, why, what would prove it wrong, the horizon, an optional target and stop, and whether you are in the trade.</span></div>
-    <div class="dlr"><b>The record</b><span>Nothing is edited or deleted. Notes are dated, and a call closed early is marked where it closed.</span></div>
-    <div class="dlr"><b>Follow</b><span>Opens the same basket in Build. Posting calls switches on soon.</span></div>
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>Publish your own call on a pair. Its performance is tracked from the moment it is posted, including its worst drawdown.</p>
+    <div class="dlr"><b>A call</b><span>Your long and short, your reasoning, what would invalidate it, a time frame, exit levels if you want them, and if you hold the position yourself.</span></div>
+    <div class="dlr"><b>The record</b><span>Calls can't be edited or removed. Updates are timestamped, and early exits are recorded at the price they closed.</span></div>
+    <div class="dlr"><b>Follow</b><span>Loads that basket into Build. Posting your own calls is coming soon.</span></div>
    </section>
 
-   <section class="ds" id="d-fees"><h2>Fees</h2><p>0.05% on each side of a trade, on top of Lighter's own fee. Most of it buys $GAPL back and burns it.</p>
+   <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline adds 0.05% per side on top of Lighter's fee. Most of that goes to buying back and burning $GAPL.</p>
     <div class="ex"><div style="padding:16px"><div class="lbl">A trade someone referred</div><div class="split"><div style="width:30%;background:rgba(var(--down-rgb),.55)">REFERRER 30%</div><div style="width:56%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 56%</div><div style="width:14%;background:#2a3b36">14%</div></div><div class="lbl">A trade nobody referred</div><div class="split"><div style="width:80%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 80%</div><div style="width:20%;background:#2a3b36">TREASURY 20%</div></div>
      <table class="ftab"><thead><tr><th>$1,200 basket</th><th>Lighter</th><th>Gapline 0.05%</th><th>Total</th></tr></thead><tbody><tr><td>Open</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Close</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Round trip</td><td>$0.00</td><td>$1.20</td><td>$1.20</td></tr></tbody></table></div><div class="cap">Lighter's fee shown is its Standard account rate on Robinhood Chain as of 7 Dec 2026. Today Gapline charges nothing; its fee, buybacks and burns switch on later through Lighter's partner program, which needs the trader on Lighter's Plus tier.</div></div>
    </section>
 
-   <section class="ds" id="d-inv"><h2>Invite</h2><p>Share your link. You earn 30% of the Gapline fee on every trade from accounts it brings in.</p>
-    <div class="dlr"><b>For good</b><span>The referrer is recorded on the account's first trade and never changes. Nobody refers themselves.</span></div>
+   <section class="ds" id="d-inv"><h2>Invite</h2><p>Invite traders with your link and receive 30% of the Gapline fee from every trade they make.</p>
+    <div class="dlr"><b>For good</b><span>Your referral locks in on the account's first trade and stays permanent. Self-referrals don't count.</span></div>
     <div class="dlr"><b>Paid</b><span>In USDG. Invite links switch on with the Gapline fee.</span></div>
    </section>
 
-   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>Gapline's token, on Robinhood Chain. Fees from the app go to buying it back and burning it.</p>
+   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>The Gapline token lives on Robinhood Chain. App fees fund $GAPL buybacks and burns.</p>
     <div class="dlr"><b>Chain</b><span>Robinhood Chain, an Ethereum layer 2 on the Arbitrum stack. Chain ID 4663.</span></div>
     <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
     <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
     <div class="dlr"><b>Holding</b><span>A $GAPL balance opens the full Ideas board once the gate switches on.</span></div>
-    <p class="note" style="margin-top:20px">Facts with their sources. Nothing here is a forecast or advice.</p>
+    <p class="note" style="margin-top:20px">Every figure on this page comes with its source.</p>
    </section>
   </article>
  </div>

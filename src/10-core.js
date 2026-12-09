@@ -4,7 +4,7 @@
 const CONFIG={
   name:'Gapline', ticker:'$GAPL',
   contract:'',                 // paste the $GAPL contract here after launch
-  links:{x:'https://x.com/gaplinetrade', github:''},   // paste the GitHub repo link here when it exists
+  links:{x:'https://x.com/gaplinetrade', github:'https://github.com/gapline-trade/gapline'},
   supply:'Set at launch',
   // Robinhood Chain (wallet side)
   chainId:4663, chainHex:'0x1237', chainName:'Robinhood Chain',
@@ -202,7 +202,7 @@ function buildIdeas(){
   LIST.forEach(o=>{if(o.s==='BTC'||o.c.length<20||sd(rets(o,30))<.003)return;const z=(o.c24/100)/(sd(rets(o,30))||1);if(Math.abs(z)<2)return;const up=o.c24>0;const ref=o.sec==='Macro'||o.sec==='Indices'||o.sec==='Stocks'?M.SPY:btc;if(o===ref)return;const L=up?o:ref,S=up?ref:o;const ps=pairStats(L,S);
     out.push({type:'eyes',sec:o.sec,L:[L.s],S:[S.s],...ps,z,
       why:`${o.s} moved <b>${pc(o.c24/100)}</b> in a day, ${Math.abs(z).toFixed(1)}σ past its usual daily swing. ${up?'Long it':'Short it'} against ${ref.s} to keep the move and drop the market.`,
-      risk:`${o.s} is ${pc(ret(o,30))} over 30 days. A spike is a reading, not a forecast, and the pair's worst day was ${pc(ps.wd)}.`})});
+      risk:`${o.s} is ${pc(ret(o,30))} over 30 days. A spike describes now, not next, and the pair's worst day was ${pc(ps.wd)}.`})});
   // FUNDING spikes: where funding pays one side a lot
   LIST.forEach(o=>{if(Math.abs(o.f-10.5)<60||o.c.length<20)return;const ref=o.sec==='Macro'||o.sec==='Indices'||o.sec==='Stocks'||o.sec==='PreIPO'?M.SPY:M.BTC;if(o===ref)return;const longIt=o.f<0;const L=longIt?o:ref,S=longIt?ref:o;const ps=pairStats(L,S);
     out.push({type:'eyes',sec:o.sec,L:[L.s],S:[S.s],...ps,z:0,funding:o.f,

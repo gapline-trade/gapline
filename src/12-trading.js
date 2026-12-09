@@ -77,7 +77,7 @@ function stepOf(){return !LX.addr?0:LX.acct===null?1:!LX.ready?2:3}
 function accountHTML(){const st=stepOf();
   const steps=`<div class="acsteps">${['Wallet','Fund','Enable','Trade'].map((n,i)=>`<span class="${i<st?'done':i===st?'cur':''}">${i<st?'✓ ':''}${n}</span>`).join('')}</div>`;
   const log=`<p class="aclog${LX.log[0]&&LX.log[0].bad?' bad':''}" id="acLog" aria-live="polite">${esc((LX.log[0]&&LX.log[0].t)||'')}</p>`;
-  if(st===0)return `<h3>Start trading</h3><p class="sub">Your margin stays in your own Lighter account on Robinhood Chain.</p>${steps}
+  if(st===0)return `<h3>Start trading</h3><p class="sub">Your funds sit in your own Lighter account on Robinhood Chain.</p>${steps}
    <div class="wg"><button class="wbtn" data-w="metamask"><span class="wi" style="background:#f6851b">M</span>MetaMask</button><button class="wbtn" data-w="rabby"><span class="wi" style="background:#7d6bff">R</span>Rabby</button><button class="wbtn" data-w="coinbase"><span class="wi" style="background:#1652f0">C</span>Coinbase Wallet</button><button class="wbtn" data-w="robinhood"><span class="wi" style="background:#1e7a4c">H</span>Robinhood Wallet</button></div>
    <button class="wbtn" data-w="any" style="margin-top:8px;justify-content:center">Other browser wallet</button>
    <div class="or">coming soon</div><div class="wg"><button class="wbtn" disabled style="opacity:.5;justify-content:center">Email or Google</button><button class="wbtn" disabled style="opacity:.5;justify-content:center">WalletConnect</button></div>${log}`;
