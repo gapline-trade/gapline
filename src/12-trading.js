@@ -65,15 +65,47 @@ async function connect(name){
 function bindProviderEvents(){if(!LX.prov||LX.prov._glb||!LX.prov.on)return;LX.prov._glb=1;LX.prov.on('accountsChanged',a=>{LX.addr=a&&a[0]||null;LX.acct=null;LX.key=null;LX.ready=false;refreshState()});LX.prov.on('chainChanged',()=>renderAccount())}
 async function refreshState(){
   LX.ready=false;LX.key=null;LX.acct=null;LX.data=null;
-  if(!LX.addr){renderAccount();updateConnectBtn();return}
+  if(!LX.addr){renderAccount();updateConnectBtn();refreshHolder();return}
   renderAccount('Checking your Lighter account');
   try{LX.acct=await findAccount();if(LX.acct!==null){await loadAccount();if(await restoreKey().catch(()=>false))LX.ready=true}say('')}catch(e){say('Could not reach Lighter right now ('+(e.message||e)+'). Reopen this panel to retry.',1)}
-  renderAccount();updateConnectBtn();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
+  renderAccount();updateConnectBtn();refreshHolder();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
 }
 async function autoReconnect(){const w=store.get('gl_wallet',null);if(!w)return;const p=pickProvider(w.name);if(!p)return;LX.prov=p;LX.wname=w.name;
   try{const acc=await rpc('eth_accounts');if(acc&&acc[0]&&acc[0].toLowerCase()===w.addr.toLowerCase()){LX.addr=acc[0];bindProviderEvents();await refreshState()}}catch(e){}}
 function updateConnectBtn(){const b=$('#connectBtn');b.innerHTML=LX.addr?`<span class="dot ${LX.ready?'on':''}"></span>${short(LX.addr)}`:'Connect'}
 function stepOf(){return !LX.addr?0:LX.acct===null?1:!LX.ready?2:3}
+/* ====== $GAPL holder perks: a read-only balance check. Nothing to stake, approve or sign. ====== */
+const HOLD={bal:null,tier:0,addr:null};
+const tierName=t=>['','Holder','Core'][t]||'';
+const isHolder=()=>HOLD.tier>0;
+const ponsUrl=()=>CONFIG.pons+CONFIG.contract;
+const fmtTok=n=>Math.floor(n).toLocaleString('en-US');
+async function gaplBalance(addr){const data='0x70a08231'+padAddr(addr);let r;
+  try{const j=await (await fetch(CONFIG.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:CONFIG.contract,data},'latest']})})).json();if(!j||j.error||!j.result)throw new Error('rpc');r=j.result}
+  catch(e){if(!LX.prov)throw e;r=await ethCall(CONFIG.contract,data)}
+  return Number(BigInt(r)/10n**12n)/1e6}
+async function refreshHolder(){const a=LX.addr;HOLD.addr=a;
+  if(!a||!CONFIG.contract){HOLD.bal=null;HOLD.tier=0;renderHolder();return}
+  try{const b=await gaplBalance(a);if(HOLD.addr!==a)return;HOLD.bal=b;HOLD.tier=b>=CONFIG.holder.core?2:b>=CONFIG.holder.holder?1:0}catch(e){if(HOLD.addr!==a)return;HOLD.bal=null;HOLD.tier=0}
+  renderHolder()}
+function renderHolder(){const b=$('#holderBadge');if(b){b.hidden=!HOLD.tier;b.className='hbadge t'+HOLD.tier;b.innerHTML=HOLD.tier?`<svg width="14" height="14"><use href="#i-logo"/></svg><span>${tierName(HOLD.tier)}</span>`:''}
+  const c=$('#holderCard');if(c)c.innerHTML=holderCardHTML()}
+function holderCardHTML(){const H=CONFIG.holder;
+  if(HOLD.tier)return `<div class="hcard on"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>$GAPL ${tierName(HOLD.tier)}</b><span class="mono">${fmtTok(HOLD.bal)} GAPL · perks unlocked</span></div><button class="btn ghost sm" data-perks>Perks</button></div>`;
+  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards and a holder badge.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
+  return `<div class="hcard"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>Holder perks</b><span>${esc(msg)}</span></div><button class="btn ghost sm" data-perks>See perks</button></div>`}
+function openPerks(){const H=CONFIG.holder,t=HOLD.tier;
+  const row=(ok,name,desc)=>`<div class="perk ${ok?'on':''}"><span class="pkx">${ok?'✓':'○'}</span><div><b>${name}</b><span>${desc}</span></div></div>`;
+  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign.</p>
+   <div class="acrow"><span class="note">${LX.addr?short(LX.addr):'No wallet connected'}</span><b class="mono">${HOLD.bal==null?'—':fmtTok(HOLD.bal)+' GAPL'}</b></div>
+   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core badge</span></div></div>
+   ${row(t>0,'Holder badge','Shown next to your wallet in the app.')}
+   ${row(t>0,'90-day pair check','Three months of Lighter daily closes plus the pair’s max drawdown. Everyone else sees 30 days.')}
+   ${row(t>0,'Share cards · early access','Turn any pair check into a ready-to-post image. New features like this open to holders first.')}
+   <p class="note" style="margin:14px 0 0">Trading, Ideas and Markets stay free for everyone.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${LX.addr?'<button class="btn ghost" id="pkRe">Check again</button>':'<button class="btn sig" id="pkConn">Connect wallet</button>'}<a class="btn ${t?'ghost':'sig'}" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);
+  if($('#pkRe'))$('#pkRe').onclick=async()=>{$('#pkRe').textContent='Checking…';await refreshHolder();openPerks()};
+  if($('#pkConn'))$('#pkConn').onclick=()=>{closeModal();openWay()}}
 /* account card rendered into the Connect overlay and the home card */
 function accountHTML(){const st=stepOf();
   const steps=`<div class="acsteps">${['Wallet','Fund','Enable','Trade'].map((n,i)=>`<span class="${i<st?'done':i===st?'cur':''}">${i<st?'✓ ':''}${n}</span>`).join('')}</div>`;
@@ -159,13 +191,13 @@ async function closeMarkets(symbols){const mk=await marketMeta();const d=await l
   for(const p of (d.positions||[])){if(!symbols.includes(p.symbol)||!(+p.position))continue;const meta=mk[p.symbol];if(!meta)continue;const tb=await topOfBook(meta.market_id);const long=p.sign===1;const ref=long?(tb.bid||+meta.last_trade_price):(tb.ask||+meta.last_trade_price);
     const base=Math.round(Math.abs(+p.position)*10**meta.size_decimals);const lim=long?ref*(1-CONFIG.slippage*2):ref*(1+CONFIG.slippage*2);orders.push({s:p.symbol,mid:meta.market_id,base,price:Math.round(lim*10**meta.price_decimals),isAsk:long?1:0,reduce:true})}
   if(!orders.length)throw new Error('No open position in those markets');return placeOrders(orders)}
-function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px">Withdraw USDG</h3><p class="note" style="color:var(--ink2);margin:0 0 12px">A secure withdrawal sends USDG back to ${short(LX.addr)} on Robinhood Chain. It waits for Lighter's next batch on chain, then you claim it here.</p>
+function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px">Withdraw USDG</h3><p class="note" style="color:var(--ink2);margin:0 0 12px">A secure withdrawal sends USDG back to ${short(LX.addr)} on Robinhood Chain. After Lighter's next batch on chain, usually within minutes, it either lands in your wallet on its own or shows here as ready to claim.</p>
   <div class="acrow"><span class="note">Available</span><b class="mono">${usd(d.available_balance)}</b></div><label class="aclbl">Amount, USDG<input class="num" id="wdAmt" type="number" min="1" step="0.01" value="${(Math.floor((+d.available_balance||0)*100)/100).toFixed(2)}"></label>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sig" id="wdGo">Withdraw</button><button class="btn ghost" id="wdClaim">Claim to wallet</button></div><p class="aclog" id="wdLog"></p>`);
   const log=(t,b)=>{const e=$('#wdLog');e.textContent=t;e.className='aclog'+(b?' bad':'')};
   pendingBalance().then(v=>{if(v>0n)log(`Ready to claim: ${(Number(v)/1e6).toFixed(2)} USDG`)}).catch(()=>{});
   $('#wdGo').onclick=async()=>{const b=$('#wdGo');if(b.disabled)return;b.disabled=true;let done=false;try{const cur=await loadAccount().catch(()=>LX.data)||d;const avail=+cur.available_balance||0;const amt=Math.floor((+$('#wdAmt').value||0)*100)/100;if(!(amt>=1))throw new Error('Minimum is 1 USDG');if(amt>avail+1e-9)throw new Error(`More than your available balance (${usd(avail)})`);const n=await nextNonce();await sselect();const t=await scall('_signWithdraw',LX.acct,CONFIG.usdgAsset,0,String(Math.round(amt*1e6)),n);await lsend(13,t.txInfo);done=true;
-    log(`Withdrawal of ${amt.toFixed(2)} USDG sent to Lighter. Claim it here once Lighter posts its next batch, usually within a few hours.`);await sleep(1500);const nd=await loadAccount().catch(()=>null);if(nd){const row=document.querySelector('#mbox .acrow b');if(row)row.textContent=usd(nd.available_balance);$('#wdAmt').value=(Math.floor((+nd.available_balance||0)*100)/100).toFixed(2)}renderAccount()}catch(e){log(e.message,1)}finally{if(!done)b.disabled=false}};
+    log(`Withdrawal of ${amt.toFixed(2)} USDG sent to Lighter. After Lighter's next batch, usually within minutes, it lands in your wallet or shows here as ready to claim. Reopen this panel to check.`);await sleep(1500);const nd=await loadAccount().catch(()=>null);if(nd){const row=document.querySelector('#mbox .acrow b');if(row)row.textContent=usd(nd.available_balance);$('#wdAmt').value=(Math.floor((+nd.available_balance||0)*100)/100).toFixed(2)}renderAccount()}catch(e){log(e.message,1)}finally{if(!done)b.disabled=false}};
   $('#wdClaim').onclick=async()=>{try{const v=await pendingBalance();if(v===0n)throw new Error('Nothing to claim yet');const h=await walletTx(CONFIG.lighterContract,'0x2f25807e'+padAddr(LX.addr)+pad32(CONFIG.usdgAsset)+pad32(v));log('Claim sent. Waiting for Robinhood Chain');await waitReceipt(h);log('Claimed to your wallet')}catch(e){log(e.message,1)}}}
 /* live positions for Positions and Portfolio */
 async function livePositionsHTML(){const d=await loadAccount();if(!d)return '<p class="note">Could not read your Lighter account.</p>';

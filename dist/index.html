@@ -26,6 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+*{font-feature-settings:"calt" 0!important}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -99,6 +100,19 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(var(--up-rgb),.6)}70%,100%{box-shadow:0 0 0 9px rgba(var(--up-rgb),0)}}
 .toast{position:fixed;left:50%;bottom:26px;translate:-50% 20px;opacity:0;z-index:90;background:#16231f;border:1px solid var(--line2);padding:11px 16px;border-radius:10px;font-size:13.5px;transition:.35s var(--ease);pointer-events:none;max-width:min(92vw,440px);text-align:center}
 .toast.on{opacity:1;translate:-50% 0}
+.hbadge{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;font:700 12px var(--mono);letter-spacing:.04em;color:var(--ink);border:1px solid rgba(var(--up-rgb),.45);background:rgba(var(--up-rgb),.08);cursor:pointer}
+.hbadge.t2{border-color:transparent;background:linear-gradient(90deg,rgba(var(--up-rgb),.35),rgba(var(--down-rgb),.35))}
+.hbadge[hidden]{display:none!important}
+.hcard{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 16px;border:1px dashed var(--line2);border-radius:var(--rl);background:rgba(255,255,255,.015)}
+.hcard.on{border-style:solid;border-color:rgba(var(--up-rgb),.4);background:rgba(var(--up-rgb),.05)}
+.hcard>div{flex:1;min-width:0}.hcard b{display:block;font-size:14px}.hcard span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tiers>div{padding:10px 12px;border:1px solid var(--line2);border-radius:10px}.tiers>div.on{border-color:rgba(var(--up-rgb),.6);background:rgba(var(--up-rgb),.07)}
+.tiers b{display:block;font-size:14px}.tiers span{font:500 12px var(--mono);color:var(--muted)}
+.perk{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.perk .pkx{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--line2);color:var(--dim);flex:none}
+.perk.on .pkx{background:var(--up);border-color:var(--up);color:#071010;font-weight:800}.perk b{display:block;font-size:14px}.perk span{color:var(--muted);font-size:13px}
+#mGate a{color:var(--up)}
+@media (max-width:720px){.hbadge span{display:none}}
 </style>
 </head>
 <body>
@@ -136,6 +150,7 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
    <a class="lnk dlk" href="#docs"><i>D</i><span>Docs</span></a>
    <a class="lnk soc" data-link="x" href="https://x.com/gaplinetrade" target="_blank" rel="noopener" aria-label="Gapline on X" title="Gapline on X"><svg width="15" height="15"><use href="#i-x"/></svg></a>
    <a class="lnk soc" data-link="github" href="#" target="_blank" rel="noopener" aria-label="Gapline on GitHub" title="Gapline on GitHub" hidden><svg width="16" height="16"><use href="#i-gh"/></svg></a>
+   <button class="hbadge" id="holderBadge" title="$GAPL holder perks" hidden></button>
    <button class="btn sig sm" id="connectBtn">Connect</button>
    <a class="btn sig sm dlb" href="#build">Open the app</a>
   </div>
@@ -547,7 +562,7 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
    <div class="live" id="recDate">Daily recap</div>
    <h1 id="recHead"></h1>
    <p id="recText"></p>
-   <div class="note">Read off Lighter's board · snapshot refreshes live once deployed</div>
+   <div class="note">Read off Lighter's board</div>
   </div>
   <div class="secl"><span class="lbl">Price</span></div>
   <div class="ig" id="igPrice"></div>
@@ -590,6 +605,7 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
 <section class="route" data-route="positions">
  <div class="wrap" style="max-width:1100px">
   <div class="panel" style="padding:24px 22px"><h2 class="h2" style="font-size:20px">Your baskets land here</h2><p class="sub" style="margin-bottom:16px">One long and one short, opened together and managed as a single position.</p><a class="btn sig" href="#build">Build a basket</a> <button class="btn ghost" data-need="connect">Start trading</button></div>
+  <div id="holderCard"></div>
   <div class="trk" id="posTrk"></div>
  </div>
 </section>
@@ -651,7 +667,7 @@ body.docs .bar .dl{display:flex}
    <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
    <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
-   <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-inv">Invite</a><a href="#d-gapl">$GAPL</a>
+   <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-gapl">$GAPL</a><a href="#d-hold">Holder perks</a>
   </nav>
   <article>
    <div class="dhero">
@@ -672,7 +688,7 @@ body.docs .bar .dl{display:flex}
     <div class="ex"><div class="eq"><div><small>LONG</small><b class="pos">−5%</b></div><span>−</span><div><small>SHORT</small><b class="dn">−12%</b></div><span>=</span><div class="pp"><small>PAIR</small><b class="pos">+7%</b></div></div><div class="cap"><b>Example.</b> Everything dropped, but the short dropped further than the long, so the basket finished ahead.</div></div>
     <div class="dlr"><b>Baskets</b><span>A side isn't limited to one market: add several and give each its own weight.</span></div>
     <div class="dlr"><b>Markets</b><span>Any perp on Lighter's Robinhood Chain exchange, busiest first: crypto, US stocks, pre-IPO names like SpaceX and OpenAI, ETFs, gold, silver and oil.</span></div>
-    <div class="dlr"><b>Costs</b><span>Lighter charges its own fee, Gapline adds 0.05% per side, and every leg pays or earns funding. The P&amp;L you see already has fees taken out.</span></div>
+    <div class="dlr"><b>Costs</b><span>Lighter charges its own fee and every leg pays or earns funding. Gapline adds no fee. The P&amp;L you see already has fees taken out.</span></div>
    </section>
 
    <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
@@ -742,30 +758,35 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Price</b><span>A sector's leader against its laggard over 7 days.</span></div>
     <div class="dlr"><b>Carry</b><span>Two correlated markets with funding that pays you for holding the pair.</span></div>
     <div class="dlr"><b>Eyes on</b><span>A spike, paired with BTC so the move is measured against the market.</span></div>
-    <div class="dlr"><b>The board</b><span>Free for everyone right now. Later, full access will require holding $GAPL on Robinhood Chain.</span></div>
+    <div class="dlr"><b>The board</b><span>Free for everyone.</span></div>
    </section>
 
-   <section class="ds" id="d-calls"><h2>Calls</h2><p>Publish your own call on a pair. Its performance is tracked from the moment it is posted, including its worst drawdown.</p>
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with its reasoning, tracked from the moment it goes up, including its worst drawdown. Posting calls isn't live yet.</p>
     <div class="dlr"><b>A call</b><span>Your long and short, your reasoning, what would invalidate it, a time frame, exit levels if you want them, and if you hold the position yourself.</span></div>
     <div class="dlr"><b>The record</b><span>Calls can't be edited or removed. Updates are timestamped, and early exits are recorded at the price they closed.</span></div>
     <div class="dlr"><b>Follow</b><span>Loads that basket into Build. Posting your own calls is coming soon.</span></div>
    </section>
 
-   <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline adds 0.05% per side on top of Lighter's fee. Most of that goes to buying back and burning $GAPL.</p>
-    <div class="ex"><div style="padding:16px"><div class="lbl">A trade someone referred</div><div class="split"><div style="width:30%;background:rgba(var(--down-rgb),.55)">REFERRER 30%</div><div style="width:56%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 56%</div><div style="width:14%;background:#2a3b36">14%</div></div><div class="lbl">A trade nobody referred</div><div class="split"><div style="width:80%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 80%</div><div style="width:20%;background:#2a3b36">TREASURY 20%</div></div>
-     <table class="ftab"><thead><tr><th>$1,200 basket</th><th>Lighter</th><th>Gapline 0.05%</th><th>Total</th></tr></thead><tbody><tr><td>Open</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Close</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Round trip</td><td>$0.00</td><td>$1.20</td><td>$1.20</td></tr></tbody></table></div><div class="cap">Lighter's fee shown is its Standard account rate on Robinhood Chain as of 7 Dec 2026. Today Gapline charges nothing; its fee, buybacks and burns switch on later through Lighter's partner program, which needs the trader on Lighter's Plus tier.</div></div>
+   <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline charges no fee today. You pay Lighter's own trading fee, and every leg pays or earns funding.</p>
+    <div class="dlr"><b>Lighter</b><span>Its fee on Robinhood Chain is set by Lighter. The Standard account rate was $0 as of 7 Dec 2026.</span></div>
+    <div class="dlr"><b>Gapline</b><span>No fee. If that ever changes, this page and the cost line in the terminal will show it before you open a basket.</span></div>
    </section>
 
-   <section class="ds" id="d-inv"><h2>Invite</h2><p>Invite traders with your link and receive 30% of the Gapline fee from every trade they make.</p>
-    <div class="dlr"><b>For good</b><span>Your referral locks in on the account's first trade and stays permanent. Self-referrals don't count.</span></div>
-    <div class="dlr"><b>Paid</b><span>In USDG. Invite links switch on with the Gapline fee.</span></div>
-   </section>
-
-   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>The Gapline token lives on Robinhood Chain. App fees fund $GAPL buybacks and burns.</p>
+   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>The Gapline token on Robinhood Chain, launched on Pons on 10 Dec 2026.</p>
     <div class="dlr"><b>Chain</b><span>Robinhood Chain, an Ethereum layer 2 on the Arbitrum stack. Chain ID 4663.</span></div>
     <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
     <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
-    <div class="dlr"><b>Holding</b><span>A $GAPL balance opens the full Ideas board once the gate switches on.</span></div>
+    <div class="dlr"><b>Dev buy</b><span>The launch wallet's opening buy, 14,229,133 GAPL (1.42% of supply), was sent to the dead address on launch day. <a href="https://robin.etherscan.io/tx/0x989ee55b9fef75354da255fbc247b3650bd16206e48052186588996edc877a48" target="_blank" rel="noopener">See the transaction</a>.</span></div>
+    <div class="dlr"><b>Where</b><span><a href="https://ponsfamily.com/launchpad/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae" target="_blank" rel="noopener">Pons</a>. The contract address is only ever posted here and by @gaplinetrade.</span></div>
+   </section>
+
+   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign.</p>
+    <div class="dlr"><b>Holder</b><span>100,000+ GAPL in the connected wallet.</span></div>
+    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Same perks, Core badge.</span></div>
+    <div class="dlr"><b>Badge</b><span>Shown next to your wallet in the app.</span></div>
+    <div class="dlr"><b>90-day pair check</b><span>Three months of Lighter daily closes and the pair's max drawdown. Everyone else sees 30 days.</span></div>
+    <div class="dlr"><b>Share cards</b><span>Turn a pair check into a ready-to-post image. Pair and history only, never account data. New features open to holders first.</span></div>
+    <div class="dlr"><b>Free for all</b><span>Trading, Ideas and Markets.</span></div>
     <p class="note" style="margin-top:20px">Every figure on this page comes with its source.</p>
    </section>
   </article>
@@ -1503,9 +1524,12 @@ window.LB_FIELD={
 /* ====== settings you can change ====== */
 const CONFIG={
   name:'Gapline', ticker:'$GAPL',
-  contract:'',                 // paste the $GAPL contract here after launch
+  contract:'0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae',   // $GAPL on Robinhood Chain, launched on Pons
   links:{x:'https://x.com/gaplinetrade', github:'https://github.com/gapline-trade/gapline'},
-  supply:'Set at launch',
+  supply:'1,000,000,000',
+  // holder perks: tiers read from the connected wallet's $GAPL balance (whole tokens)
+  holder:{holder:100000, core:1000000},
+  pons:'https://ponsfamily.com/launchpad/',
   // Robinhood Chain (wallet side)
   chainId:4663, chainHex:'0x1237', chainName:'Robinhood Chain',
   rpc:'https://rpc.mainnet.chain.robinhood.com', explorer:'https://robinhoodchain.blockscout.com',
@@ -1889,23 +1913,62 @@ function openChart(L,S){const objs=L.concat(S).map(s=>M[s]);const p=S.length?pai
   else bigChart($('#chSvg'),[objs[0],objs[0].s==='BTC'?M.ETH:M.BTC]);
   $('#chB').onclick=()=>{if(S.length){setBasket(L,S);closeModal();if(CUR!=='build')go('build');setTimeout(openMatch,200)}else{setBasket(L,B.S);closeModal();go('build')}};
 }
-function openMatch(){if(!B.L.length||!B.S.length){toast('Pick one market for each side first');return}
-  const L=B.L,S=B.S;const w7=sideRet(L,7)-sideRet(S,7),w30=sideRet(L,30)-sideRet(S,30);
-  const p=pairSeries(L,S,31),la=legSeries(L,31),sa=legSeries(S,31);const n=p.length;
-  const cr=corr(sret(la),sret(sa));const wdP=worstDay(p),wdL=worstDay(la);const swP=sd(sret(p)),swL=sd(sret(la));
+/* longer daily history for the 90-day pair check (holders), fetched on demand from Lighter */
+const MID={},LONGC={};
+async function loadLong(syms){const now=Date.now();await Promise.all(syms.map(async s=>{if(LONGC[s])return;const id=MID[s];if(id==null)throw new Error('live data');
+  const c=await (await fetch(`${CONFIG.api}candles?market_id=${id}&resolution=1d&start_timestamp=${now-86400e3*96}&end_timestamp=${now}&count_back=96`)).json();
+  const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length<60)throw new Error('history');cl[cl.length-1]=M[s].p;LONGC[s]=cl}))}
+function withLong(syms,fn){const keep={};syms.forEach(s=>{keep[s]=M[s].c;M[s].c=LONGC[s]});try{return fn()}finally{syms.forEach(s=>M[s].c=keep[s])}}
+const GATE=(what,v='is')=>`${what} ${v} a $GAPL holder perk (${Math.floor(CONFIG.holder.holder).toLocaleString('en-US')}+ GAPL). <a href="#" data-perks>See perks</a>`;
+function openMatch(days){days=days===90?90:30;if(!B.L.length||!B.S.length){toast('Pick one market for each side first');return}
+  const L=B.L,S=B.S;const legs=L.concat(S);
+  if(days===90&&!legs.every(s=>LONGC[s]))days=30;
+  const calc=()=>{const N=days+1,p=pairSeries(L,S,N),la=legSeries(L,N),sa=legSeries(S,N);return {p,la,sa,w7:sideRet(L,7)-sideRet(S,7),w30:sideRet(L,30)-sideRet(S,30),w90:days===90?sideRet(L,90)-sideRet(S,90):null}};
+  const {p,la,sa,w7,w30,w90}=days===90?withLong(legs,calc):calc();const n=p.length;
+  const cr=corr(sret(la),sret(sa));const wdP=worstDay(p),wdL=worstDay(la);const swP=sd(sret(p)),swL=sd(sret(la));const mddP=dd(p).w,mddL=dd(la).w;
   const score=(w7>0)+(w30>0)+(cr>.5)+(swP<swL);const [vt,vc]=score>=3?['GOOD MATCH','var(--up)']:score===2?['MIXED','var(--warn)']:['WEAK MATCH','var(--down)'];
   const bar=(v,mx)=>{const w=clamp(Math.abs(v)/mx*50,1,50);return `<span class="ax"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--up)':'var(--down)'}"></i></span>`};
-  const mx=Math.max(Math.abs(w7),Math.abs(w30),.05);
+  const mx=Math.max(Math.abs(w7),Math.abs(w30),Math.abs(w90||0),.05);
   openModal(`<div class="vd"><span class="badge" style="background:${vc};color:#071010">${vt}</span>${chips(L,'l')}<span class="note">vs</span>${chips(S,'s')}</div>
-   <p class="note" style="margin:6px 0 0">A reading of the last 30 days. It forecasts nothing.</p>
-   <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div></div>
-   <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div></div></div>
-   <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. 30 days on Lighter daily closes.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn sig" id="mNext">Size it →</button></div>`);
+   <p class="note" style="margin:6px 0 0">A reading of the last ${days} days. It forecasts nothing.</p>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><div class="seg" id="mDays"><button data-d="30" class="${days===30?'on':''}">30 days</button><button data-d="90" class="${days===90?'on':''}">90 days · holders</button></div><span class="note" id="mGate"></span></div>
+   <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div>${w90!=null?`<div class="bb"><span>90 days</span>${bar(w90,mx)}<b class="${w90>=0?'pos':'neg'}">${pc(w90)}</b></div>`:''}</div>
+   <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div>${days===90?`<div class="bb"><span>Max drawdown</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(mddL)}</span></span><b class="neg">${pc(mddP)}</b></div>`:''}</div></div>
+   <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. ${days} days on Lighter daily closes.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mShare">Share card</button><button class="btn sig" id="mNext">Size it →</button></div>`);
   const svg=$('#mSvg');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg);
-  if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch()};
+  if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch(days)};
   $('#mNext').onclick=openTerminal;
+  const gate=h=>{const g=$('#mGate');g.innerHTML=h};
+  $$('#mDays button').forEach(b=>b.onclick=async()=>{const d=+b.dataset.d;if(d===days)return;if(d===30)return openMatch(30);
+    if(!isHolder())return gate(GATE('The 90-day view'));
+    gate('Loading 90 days from Lighter…');try{await loadLong(legs);openMatch(90)}catch(e){gate('Lighter’s 90-day history isn’t reachable right now. Try again in a moment.')}});
+  $('#mShare').onclick=()=>{if(!isHolder())return gate(GATE('Share cards','are'));
+    const url=shareCard({L,S,days,p,la,vt,vc:score>=3?'#ff9a3c':score===2?'#ffd166':'#4fd1ff',w30,w90,wdP,mddP:days===90?mddP:null,cr});
+    openModal(`<h3 style="margin:0 0 10px">Share card</h3><img src="${url}" alt="Pair check share card" style="width:100%;border-radius:12px;border:1px solid var(--line2)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sig" href="${url}" download="gapline-${L.join('-')}-vs-${S.join('-')}.png">Download image</a><button class="btn ghost" id="shBack">Back to the pair</button></div><p class="note" style="margin-top:10px">Shows the pair and its history only. Nothing from your account.</p>`);
+    $('#shBack').onclick=()=>openMatch(days)};
 }
+/* share card: a 1200x675 image of a pair check. Pair and market history only, never account data. */
+function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const sans='"Tektur",system-ui,sans-serif',mono='"Azeret Mono",ui-monospace,monospace';
+  x.fillStyle='#0a1211';x.fillRect(0,0,W,H);x.strokeStyle='rgba(200,255,230,.05)';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j+.5);x.lineTo(W,j+.5);x.stroke()}
+  const t=(s,X,Y,f,c,al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
+  // logo: split coin
+  const lg=(cx,cy,r)=>{const g=[[-130,44],[-52,12],[-12,32],[36,-26],[130,-52]],s=r/100;x.save();x.translate(cx,cy);[[true,'#ff9a3c'],[false,'#4fd1ff']].forEach(([up,col])=>{x.save();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.lineTo(130*s,(up?-140:140)*s);x.lineTo(-130*s,(up?-140:140)*s);x.closePath();x.clip();x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=col;x.fill();x.restore()});x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.save();x.beginPath();x.arc(0,0,r+1,0,7);x.clip();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.strokeStyle='#0a1211';x.lineWidth=13*s;x.lineJoin='round';x.stroke();x.restore();x.restore()};
+  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade',W-50,74,'600 20px '+mono,'#8ea59b','right');
+  t('LONG',60,160,'700 20px '+mono,'#ff9a3c');t(o.L.join(' + '),60,220,'800 64px '+sans,'#eef5f1');
+  x.font='800 64px '+sans;const lw=x.measureText(o.L.join(' + ')).width;t('vs',60+lw+28,212,'600 26px '+mono,'#5f766d');
+  const sx=60+lw+80;t('SHORT',sx,160,'700 20px '+mono,'#4fd1ff');t(o.S.join(' + '),sx,220,'800 64px '+sans,'#eef5f1');
+  x.font='800 20px '+mono;const bw=x.measureText(o.vt).width+36;x.fillStyle=o.vc;x.beginPath();x.roundRect(W-50-bw,180,bw,40,10);x.fill();t(o.vt,W-50-bw/2,207,'800 20px '+mono,'#071010','center');
+  // chart
+  const cx0=60,cy0=270,cw=W-120,ch=250,all=o.p.concat(o.la),lo=Math.min(...all),hi=Math.max(...all),n=o.p.length;const X=i=>cx0+i/(n-1)*cw,Y=v=>cy0+(hi-v)/(hi-lo||1)*ch;
+  x.strokeStyle='rgba(200,255,230,.12)';x.setLineDash([4,6]);x.beginPath();x.moveTo(cx0,Y(1));x.lineTo(cx0+cw,Y(1));x.stroke();x.setLineDash([]);
+  const path=(a,col,w,glow)=>{x.save();if(glow){x.shadowColor=col;x.shadowBlur=14}x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();a.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();x.restore()};
+  path(o.la,'rgba(255,255,255,.45)',2,false);path(o.p,'#ff9a3c',4,true);
+  t(`Ember: the pair · White: the long side alone · ${o.days} days of Lighter daily closes`,60,560,'500 17px '+mono,'#8ea59b');
+  const stats=[['This month',pc(o.w30)],...(o.w90!=null?[['90 days',pc(o.w90)]]:[]),['Worst day',pc(o.wdP)],...(o.mddP!=null?[['Max drawdown',pc(o.mddP)]]:[]),['Correlation',o.cr.toFixed(2)]];
+  const sw=(W-120)/stats.length;stats.forEach(([k,v],i)=>{t(k.toUpperCase(),60+i*sw,604,'700 15px '+mono,'#5f766d');t(v,60+i*sw,640,'800 30px '+sans,'#eef5f1')});
+  return cv.toDataURL('image/png')}
 const T={mode:'eq',amt:1000,tp:15,sl:8,w:{}};
 function weights(){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));
   if(T.mode==='eq'){legs.forEach(([s,k])=>T.w[s]=100/(k==='l'?B.L.length:B.S.length))}
@@ -2039,7 +2102,7 @@ $('#howBtn').onclick=startTour;
 /* ====== live refresh when the host allows it ====== */
 async function live(){try{
   const r=await fetch(CONFIG.api+'orderBookDetails',{cache:'no-store'});if(!r.ok)return false;const j=await r.json();const ids={};
-  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
+  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
   try{const f=await (await fetch(CONFIG.api+'funding-rates',{cache:'no-store'})).json();(f.funding_rates||[]).forEach(x=>{if(x.exchange==='lighter'&&M[x.symbol])M[x.symbol].f=+(x.rate*1095*100).toFixed(1)})}catch(e){}
   if(!LIVE){LIVE=true;const now=Date.now();const syms=Object.keys(ids);for(let i=0;i<syms.length;i+=6){await Promise.all(syms.slice(i,i+6).map(async s=>{try{const c=await (await fetch(`${CONFIG.api}candles?market_id=${ids[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`)).json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8)M[s].c=cl.slice(-62)}catch(e){}}))}SNAP=new Date()}
   renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}
@@ -2112,15 +2175,47 @@ async function connect(name){
 function bindProviderEvents(){if(!LX.prov||LX.prov._glb||!LX.prov.on)return;LX.prov._glb=1;LX.prov.on('accountsChanged',a=>{LX.addr=a&&a[0]||null;LX.acct=null;LX.key=null;LX.ready=false;refreshState()});LX.prov.on('chainChanged',()=>renderAccount())}
 async function refreshState(){
   LX.ready=false;LX.key=null;LX.acct=null;LX.data=null;
-  if(!LX.addr){renderAccount();updateConnectBtn();return}
+  if(!LX.addr){renderAccount();updateConnectBtn();refreshHolder();return}
   renderAccount('Checking your Lighter account');
   try{LX.acct=await findAccount();if(LX.acct!==null){await loadAccount();if(await restoreKey().catch(()=>false))LX.ready=true}say('')}catch(e){say('Could not reach Lighter right now ('+(e.message||e)+'). Reopen this panel to retry.',1)}
-  renderAccount();updateConnectBtn();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
+  renderAccount();updateConnectBtn();refreshHolder();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
 }
 async function autoReconnect(){const w=store.get('gl_wallet',null);if(!w)return;const p=pickProvider(w.name);if(!p)return;LX.prov=p;LX.wname=w.name;
   try{const acc=await rpc('eth_accounts');if(acc&&acc[0]&&acc[0].toLowerCase()===w.addr.toLowerCase()){LX.addr=acc[0];bindProviderEvents();await refreshState()}}catch(e){}}
 function updateConnectBtn(){const b=$('#connectBtn');b.innerHTML=LX.addr?`<span class="dot ${LX.ready?'on':''}"></span>${short(LX.addr)}`:'Connect'}
 function stepOf(){return !LX.addr?0:LX.acct===null?1:!LX.ready?2:3}
+/* ====== $GAPL holder perks: a read-only balance check. Nothing to stake, approve or sign. ====== */
+const HOLD={bal:null,tier:0,addr:null};
+const tierName=t=>['','Holder','Core'][t]||'';
+const isHolder=()=>HOLD.tier>0;
+const ponsUrl=()=>CONFIG.pons+CONFIG.contract;
+const fmtTok=n=>Math.floor(n).toLocaleString('en-US');
+async function gaplBalance(addr){const data='0x70a08231'+padAddr(addr);let r;
+  try{const j=await (await fetch(CONFIG.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:CONFIG.contract,data},'latest']})})).json();if(!j||j.error||!j.result)throw new Error('rpc');r=j.result}
+  catch(e){if(!LX.prov)throw e;r=await ethCall(CONFIG.contract,data)}
+  return Number(BigInt(r)/10n**12n)/1e6}
+async function refreshHolder(){const a=LX.addr;HOLD.addr=a;
+  if(!a||!CONFIG.contract){HOLD.bal=null;HOLD.tier=0;renderHolder();return}
+  try{const b=await gaplBalance(a);if(HOLD.addr!==a)return;HOLD.bal=b;HOLD.tier=b>=CONFIG.holder.core?2:b>=CONFIG.holder.holder?1:0}catch(e){if(HOLD.addr!==a)return;HOLD.bal=null;HOLD.tier=0}
+  renderHolder()}
+function renderHolder(){const b=$('#holderBadge');if(b){b.hidden=!HOLD.tier;b.className='hbadge t'+HOLD.tier;b.innerHTML=HOLD.tier?`<svg width="14" height="14"><use href="#i-logo"/></svg><span>${tierName(HOLD.tier)}</span>`:''}
+  const c=$('#holderCard');if(c)c.innerHTML=holderCardHTML()}
+function holderCardHTML(){const H=CONFIG.holder;
+  if(HOLD.tier)return `<div class="hcard on"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>$GAPL ${tierName(HOLD.tier)}</b><span class="mono">${fmtTok(HOLD.bal)} GAPL · perks unlocked</span></div><button class="btn ghost sm" data-perks>Perks</button></div>`;
+  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards and a holder badge.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
+  return `<div class="hcard"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>Holder perks</b><span>${esc(msg)}</span></div><button class="btn ghost sm" data-perks>See perks</button></div>`}
+function openPerks(){const H=CONFIG.holder,t=HOLD.tier;
+  const row=(ok,name,desc)=>`<div class="perk ${ok?'on':''}"><span class="pkx">${ok?'✓':'○'}</span><div><b>${name}</b><span>${desc}</span></div></div>`;
+  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign.</p>
+   <div class="acrow"><span class="note">${LX.addr?short(LX.addr):'No wallet connected'}</span><b class="mono">${HOLD.bal==null?'—':fmtTok(HOLD.bal)+' GAPL'}</b></div>
+   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core badge</span></div></div>
+   ${row(t>0,'Holder badge','Shown next to your wallet in the app.')}
+   ${row(t>0,'90-day pair check','Three months of Lighter daily closes plus the pair’s max drawdown. Everyone else sees 30 days.')}
+   ${row(t>0,'Share cards · early access','Turn any pair check into a ready-to-post image. New features like this open to holders first.')}
+   <p class="note" style="margin:14px 0 0">Trading, Ideas and Markets stay free for everyone.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${LX.addr?'<button class="btn ghost" id="pkRe">Check again</button>':'<button class="btn sig" id="pkConn">Connect wallet</button>'}<a class="btn ${t?'ghost':'sig'}" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);
+  if($('#pkRe'))$('#pkRe').onclick=async()=>{$('#pkRe').textContent='Checking…';await refreshHolder();openPerks()};
+  if($('#pkConn'))$('#pkConn').onclick=()=>{closeModal();openWay()}}
 /* account card rendered into the Connect overlay and the home card */
 function accountHTML(){const st=stepOf();
   const steps=`<div class="acsteps">${['Wallet','Fund','Enable','Trade'].map((n,i)=>`<span class="${i<st?'done':i===st?'cur':''}">${i<st?'✓ ':''}${n}</span>`).join('')}</div>`;
@@ -2206,13 +2301,13 @@ async function closeMarkets(symbols){const mk=await marketMeta();const d=await l
   for(const p of (d.positions||[])){if(!symbols.includes(p.symbol)||!(+p.position))continue;const meta=mk[p.symbol];if(!meta)continue;const tb=await topOfBook(meta.market_id);const long=p.sign===1;const ref=long?(tb.bid||+meta.last_trade_price):(tb.ask||+meta.last_trade_price);
     const base=Math.round(Math.abs(+p.position)*10**meta.size_decimals);const lim=long?ref*(1-CONFIG.slippage*2):ref*(1+CONFIG.slippage*2);orders.push({s:p.symbol,mid:meta.market_id,base,price:Math.round(lim*10**meta.price_decimals),isAsk:long?1:0,reduce:true})}
   if(!orders.length)throw new Error('No open position in those markets');return placeOrders(orders)}
-function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px">Withdraw USDG</h3><p class="note" style="color:var(--ink2);margin:0 0 12px">A secure withdrawal sends USDG back to ${short(LX.addr)} on Robinhood Chain. It waits for Lighter's next batch on chain, then you claim it here.</p>
+function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px">Withdraw USDG</h3><p class="note" style="color:var(--ink2);margin:0 0 12px">A secure withdrawal sends USDG back to ${short(LX.addr)} on Robinhood Chain. After Lighter's next batch on chain, usually within minutes, it either lands in your wallet on its own or shows here as ready to claim.</p>
   <div class="acrow"><span class="note">Available</span><b class="mono">${usd(d.available_balance)}</b></div><label class="aclbl">Amount, USDG<input class="num" id="wdAmt" type="number" min="1" step="0.01" value="${(Math.floor((+d.available_balance||0)*100)/100).toFixed(2)}"></label>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sig" id="wdGo">Withdraw</button><button class="btn ghost" id="wdClaim">Claim to wallet</button></div><p class="aclog" id="wdLog"></p>`);
   const log=(t,b)=>{const e=$('#wdLog');e.textContent=t;e.className='aclog'+(b?' bad':'')};
   pendingBalance().then(v=>{if(v>0n)log(`Ready to claim: ${(Number(v)/1e6).toFixed(2)} USDG`)}).catch(()=>{});
   $('#wdGo').onclick=async()=>{const b=$('#wdGo');if(b.disabled)return;b.disabled=true;let done=false;try{const cur=await loadAccount().catch(()=>LX.data)||d;const avail=+cur.available_balance||0;const amt=Math.floor((+$('#wdAmt').value||0)*100)/100;if(!(amt>=1))throw new Error('Minimum is 1 USDG');if(amt>avail+1e-9)throw new Error(`More than your available balance (${usd(avail)})`);const n=await nextNonce();await sselect();const t=await scall('_signWithdraw',LX.acct,CONFIG.usdgAsset,0,String(Math.round(amt*1e6)),n);await lsend(13,t.txInfo);done=true;
-    log(`Withdrawal of ${amt.toFixed(2)} USDG sent to Lighter. Claim it here once Lighter posts its next batch, usually within a few hours.`);await sleep(1500);const nd=await loadAccount().catch(()=>null);if(nd){const row=document.querySelector('#mbox .acrow b');if(row)row.textContent=usd(nd.available_balance);$('#wdAmt').value=(Math.floor((+nd.available_balance||0)*100)/100).toFixed(2)}renderAccount()}catch(e){log(e.message,1)}finally{if(!done)b.disabled=false}};
+    log(`Withdrawal of ${amt.toFixed(2)} USDG sent to Lighter. After Lighter's next batch, usually within minutes, it lands in your wallet or shows here as ready to claim. Reopen this panel to check.`);await sleep(1500);const nd=await loadAccount().catch(()=>null);if(nd){const row=document.querySelector('#mbox .acrow b');if(row)row.textContent=usd(nd.available_balance);$('#wdAmt').value=(Math.floor((+nd.available_balance||0)*100)/100).toFixed(2)}renderAccount()}catch(e){log(e.message,1)}finally{if(!done)b.disabled=false}};
   $('#wdClaim').onclick=async()=>{try{const v=await pendingBalance();if(v===0n)throw new Error('Nothing to claim yet');const h=await walletTx(CONFIG.lighterContract,'0x2f25807e'+padAddr(LX.addr)+pad32(CONFIG.usdgAsset)+pad32(v));log('Claim sent. Waiting for Robinhood Chain');await waitReceipt(h);log('Claimed to your wallet')}catch(e){log(e.message,1)}}}
 /* live positions for Positions and Portfolio */
 async function livePositionsHTML(){const d=await loadAccount();if(!d)return '<p class="note">Could not read your Lighter account.</p>';
@@ -2233,7 +2328,9 @@ function init(){
   renderTape();buildIdeas();route();
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(CUR==='home'){heroChart();fieldDraw()}if(CUR==='build')ridge()},150)});
   live().then(ok=>{if(ok)setInterval(live,20000)});
-  autoReconnect();
+  autoReconnect();renderHolder();
+  $('#holderBadge').onclick=openPerks;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-perks]');if(b){e.preventDefault();openPerks()}});
   setInterval(()=>{if(LX.ready&&(CUR==='positions'||CUR==='portfolio')&&!LX.busy&&!$('#mdl').classList.contains('on'))RENDER[CUR]()},15000);
 }
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(init);else init();

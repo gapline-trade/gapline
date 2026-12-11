@@ -56,7 +56,7 @@ body.docs .bar .dl{display:flex}
    <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
    <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
-   <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-inv">Invite</a><a href="#d-gapl">$GAPL</a>
+   <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-gapl">$GAPL</a><a href="#d-hold">Holder perks</a>
   </nav>
   <article>
    <div class="dhero">
@@ -77,7 +77,7 @@ body.docs .bar .dl{display:flex}
     <div class="ex"><div class="eq"><div><small>LONG</small><b class="pos">−5%</b></div><span>−</span><div><small>SHORT</small><b class="dn">−12%</b></div><span>=</span><div class="pp"><small>PAIR</small><b class="pos">+7%</b></div></div><div class="cap"><b>Example.</b> Everything dropped, but the short dropped further than the long, so the basket finished ahead.</div></div>
     <div class="dlr"><b>Baskets</b><span>A side isn't limited to one market: add several and give each its own weight.</span></div>
     <div class="dlr"><b>Markets</b><span>Any perp on Lighter's Robinhood Chain exchange, busiest first: crypto, US stocks, pre-IPO names like SpaceX and OpenAI, ETFs, gold, silver and oil.</span></div>
-    <div class="dlr"><b>Costs</b><span>Lighter charges its own fee, Gapline adds 0.05% per side, and every leg pays or earns funding. The P&amp;L you see already has fees taken out.</span></div>
+    <div class="dlr"><b>Costs</b><span>Lighter charges its own fee and every leg pays or earns funding. Gapline adds no fee. The P&amp;L you see already has fees taken out.</span></div>
    </section>
 
    <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
@@ -147,30 +147,35 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Price</b><span>A sector's leader against its laggard over 7 days.</span></div>
     <div class="dlr"><b>Carry</b><span>Two correlated markets with funding that pays you for holding the pair.</span></div>
     <div class="dlr"><b>Eyes on</b><span>A spike, paired with BTC so the move is measured against the market.</span></div>
-    <div class="dlr"><b>The board</b><span>Free for everyone right now. Later, full access will require holding $GAPL on Robinhood Chain.</span></div>
+    <div class="dlr"><b>The board</b><span>Free for everyone.</span></div>
    </section>
 
-   <section class="ds" id="d-calls"><h2>Calls</h2><p>Publish your own call on a pair. Its performance is tracked from the moment it is posted, including its worst drawdown.</p>
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with its reasoning, tracked from the moment it goes up, including its worst drawdown. Posting calls isn't live yet.</p>
     <div class="dlr"><b>A call</b><span>Your long and short, your reasoning, what would invalidate it, a time frame, exit levels if you want them, and if you hold the position yourself.</span></div>
     <div class="dlr"><b>The record</b><span>Calls can't be edited or removed. Updates are timestamped, and early exits are recorded at the price they closed.</span></div>
     <div class="dlr"><b>Follow</b><span>Loads that basket into Build. Posting your own calls is coming soon.</span></div>
    </section>
 
-   <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline adds 0.05% per side on top of Lighter's fee. Most of that goes to buying back and burning $GAPL.</p>
-    <div class="ex"><div style="padding:16px"><div class="lbl">A trade someone referred</div><div class="split"><div style="width:30%;background:rgba(var(--down-rgb),.55)">REFERRER 30%</div><div style="width:56%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 56%</div><div style="width:14%;background:#2a3b36">14%</div></div><div class="lbl">A trade nobody referred</div><div class="split"><div style="width:80%;background:rgba(var(--up-rgb),.65)">BUY BACK &amp; BURN 80%</div><div style="width:20%;background:#2a3b36">TREASURY 20%</div></div>
-     <table class="ftab"><thead><tr><th>$1,200 basket</th><th>Lighter</th><th>Gapline 0.05%</th><th>Total</th></tr></thead><tbody><tr><td>Open</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Close</td><td>$0.00</td><td>$0.60</td><td>$0.60</td></tr><tr><td>Round trip</td><td>$0.00</td><td>$1.20</td><td>$1.20</td></tr></tbody></table></div><div class="cap">Lighter's fee shown is its Standard account rate on Robinhood Chain as of 7 Dec 2026. Today Gapline charges nothing; its fee, buybacks and burns switch on later through Lighter's partner program, which needs the trader on Lighter's Plus tier.</div></div>
+   <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline charges no fee today. You pay Lighter's own trading fee, and every leg pays or earns funding.</p>
+    <div class="dlr"><b>Lighter</b><span>Its fee on Robinhood Chain is set by Lighter. The Standard account rate was $0 as of 7 Dec 2026.</span></div>
+    <div class="dlr"><b>Gapline</b><span>No fee. If that ever changes, this page and the cost line in the terminal will show it before you open a basket.</span></div>
    </section>
 
-   <section class="ds" id="d-inv"><h2>Invite</h2><p>Invite traders with your link and receive 30% of the Gapline fee from every trade they make.</p>
-    <div class="dlr"><b>For good</b><span>Your referral locks in on the account's first trade and stays permanent. Self-referrals don't count.</span></div>
-    <div class="dlr"><b>Paid</b><span>In USDG. Invite links switch on with the Gapline fee.</span></div>
-   </section>
-
-   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>The Gapline token lives on Robinhood Chain. App fees fund $GAPL buybacks and burns.</p>
+   <section class="ds" id="d-gapl"><h2>$GAPL</h2><p>The Gapline token on Robinhood Chain, launched on Pons on 10 Dec 2026.</p>
     <div class="dlr"><b>Chain</b><span>Robinhood Chain, an Ethereum layer 2 on the Arbitrum stack. Chain ID 4663.</span></div>
     <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
     <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
-    <div class="dlr"><b>Holding</b><span>A $GAPL balance opens the full Ideas board once the gate switches on.</span></div>
+    <div class="dlr"><b>Dev buy</b><span>The launch wallet's opening buy, 14,229,133 GAPL (1.42% of supply), was sent to the dead address on launch day. <a href="https://robin.etherscan.io/tx/0x989ee55b9fef75354da255fbc247b3650bd16206e48052186588996edc877a48" target="_blank" rel="noopener">See the transaction</a>.</span></div>
+    <div class="dlr"><b>Where</b><span><a href="https://ponsfamily.com/launchpad/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae" target="_blank" rel="noopener">Pons</a>. The contract address is only ever posted here and by @gaplinetrade.</span></div>
+   </section>
+
+   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign.</p>
+    <div class="dlr"><b>Holder</b><span>100,000+ GAPL in the connected wallet.</span></div>
+    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Same perks, Core badge.</span></div>
+    <div class="dlr"><b>Badge</b><span>Shown next to your wallet in the app.</span></div>
+    <div class="dlr"><b>90-day pair check</b><span>Three months of Lighter daily closes and the pair's max drawdown. Everyone else sees 30 days.</span></div>
+    <div class="dlr"><b>Share cards</b><span>Turn a pair check into a ready-to-post image. Pair and history only, never account data. New features open to holders first.</span></div>
+    <div class="dlr"><b>Free for all</b><span>Trading, Ideas and Markets.</span></div>
     <p class="note" style="margin-top:20px">Every figure on this page comes with its source.</p>
    </section>
   </article>

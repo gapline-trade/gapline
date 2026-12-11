@@ -68,6 +68,7 @@ All settings are at the top of [`src/10-core.js`](src/10-core.js) in `CONFIG`:
 | Setting | Meaning |
 | --- | --- |
 | `contract` | The $GAPL contract address, shown on the site once it is set. |
+| `holder` | $GAPL balances for the Holder and Core tiers. The app reads the connected wallet's balance with `balanceOf`; nothing is staked or approved. |
 | `links` | X and GitHub links in the header and footer. A link left empty is hidden. |
 | `integrator` | Optional partner fee through Lighter's integrator program. `account: 0` turns it off. |
 | `slippage` | How far past the best price a market order may fill. |

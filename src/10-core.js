@@ -3,9 +3,12 @@
 /* ====== settings you can change ====== */
 const CONFIG={
   name:'Gapline', ticker:'$GAPL',
-  contract:'',                 // paste the $GAPL contract here after launch
+  contract:'0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae',   // $GAPL on Robinhood Chain, launched on Pons
   links:{x:'https://x.com/gaplinetrade', github:'https://github.com/gapline-trade/gapline'},
-  supply:'Set at launch',
+  supply:'1,000,000,000',
+  // holder perks: tiers read from the connected wallet's $GAPL balance (whole tokens)
+  holder:{holder:100000, core:1000000},
+  pons:'https://ponsfamily.com/launchpad/',
   // Robinhood Chain (wallet side)
   chainId:4663, chainHex:'0x1237', chainName:'Robinhood Chain',
   rpc:'https://rpc.mainnet.chain.robinhood.com', explorer:'https://robinhoodchain.blockscout.com',

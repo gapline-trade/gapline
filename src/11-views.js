@@ -122,23 +122,62 @@ function openChart(L,S){const objs=L.concat(S).map(s=>M[s]);const p=S.length?pai
   else bigChart($('#chSvg'),[objs[0],objs[0].s==='BTC'?M.ETH:M.BTC]);
   $('#chB').onclick=()=>{if(S.length){setBasket(L,S);closeModal();if(CUR!=='build')go('build');setTimeout(openMatch,200)}else{setBasket(L,B.S);closeModal();go('build')}};
 }
-function openMatch(){if(!B.L.length||!B.S.length){toast('Pick one market for each side first');return}
-  const L=B.L,S=B.S;const w7=sideRet(L,7)-sideRet(S,7),w30=sideRet(L,30)-sideRet(S,30);
-  const p=pairSeries(L,S,31),la=legSeries(L,31),sa=legSeries(S,31);const n=p.length;
-  const cr=corr(sret(la),sret(sa));const wdP=worstDay(p),wdL=worstDay(la);const swP=sd(sret(p)),swL=sd(sret(la));
+/* longer daily history for the 90-day pair check (holders), fetched on demand from Lighter */
+const MID={},LONGC={};
+async function loadLong(syms){const now=Date.now();await Promise.all(syms.map(async s=>{if(LONGC[s])return;const id=MID[s];if(id==null)throw new Error('live data');
+  const c=await (await fetch(`${CONFIG.api}candles?market_id=${id}&resolution=1d&start_timestamp=${now-86400e3*96}&end_timestamp=${now}&count_back=96`)).json();
+  const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length<60)throw new Error('history');cl[cl.length-1]=M[s].p;LONGC[s]=cl}))}
+function withLong(syms,fn){const keep={};syms.forEach(s=>{keep[s]=M[s].c;M[s].c=LONGC[s]});try{return fn()}finally{syms.forEach(s=>M[s].c=keep[s])}}
+const GATE=(what,v='is')=>`${what} ${v} a $GAPL holder perk (${Math.floor(CONFIG.holder.holder).toLocaleString('en-US')}+ GAPL). <a href="#" data-perks>See perks</a>`;
+function openMatch(days){days=days===90?90:30;if(!B.L.length||!B.S.length){toast('Pick one market for each side first');return}
+  const L=B.L,S=B.S;const legs=L.concat(S);
+  if(days===90&&!legs.every(s=>LONGC[s]))days=30;
+  const calc=()=>{const N=days+1,p=pairSeries(L,S,N),la=legSeries(L,N),sa=legSeries(S,N);return {p,la,sa,w7:sideRet(L,7)-sideRet(S,7),w30:sideRet(L,30)-sideRet(S,30),w90:days===90?sideRet(L,90)-sideRet(S,90):null}};
+  const {p,la,sa,w7,w30,w90}=days===90?withLong(legs,calc):calc();const n=p.length;
+  const cr=corr(sret(la),sret(sa));const wdP=worstDay(p),wdL=worstDay(la);const swP=sd(sret(p)),swL=sd(sret(la));const mddP=dd(p).w,mddL=dd(la).w;
   const score=(w7>0)+(w30>0)+(cr>.5)+(swP<swL);const [vt,vc]=score>=3?['GOOD MATCH','var(--up)']:score===2?['MIXED','var(--warn)']:['WEAK MATCH','var(--down)'];
   const bar=(v,mx)=>{const w=clamp(Math.abs(v)/mx*50,1,50);return `<span class="ax"><i style="left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?'var(--up)':'var(--down)'}"></i></span>`};
-  const mx=Math.max(Math.abs(w7),Math.abs(w30),.05);
+  const mx=Math.max(Math.abs(w7),Math.abs(w30),Math.abs(w90||0),.05);
   openModal(`<div class="vd"><span class="badge" style="background:${vc};color:#071010">${vt}</span>${chips(L,'l')}<span class="note">vs</span>${chips(S,'s')}</div>
-   <p class="note" style="margin:6px 0 0">A reading of the last 30 days. It forecasts nothing.</p>
-   <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div></div>
-   <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div></div></div>
-   <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. 30 days on Lighter daily closes.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn sig" id="mNext">Size it →</button></div>`);
+   <p class="note" style="margin:6px 0 0">A reading of the last ${days} days. It forecasts nothing.</p>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><div class="seg" id="mDays"><button data-d="30" class="${days===30?'on':''}">30 days</button><button data-d="90" class="${days===90?'on':''}">90 days · holders</button></div><span class="note" id="mGate"></span></div>
+   <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div>${w90!=null?`<div class="bb"><span>90 days</span>${bar(w90,mx)}<b class="${w90>=0?'pos':'neg'}">${pc(w90)}</b></div>`:''}</div>
+   <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div>${days===90?`<div class="bb"><span>Max drawdown</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(mddL)}</span></span><b class="neg">${pc(mddP)}</b></div>`:''}</div></div>
+   <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. ${days} days on Lighter daily closes.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mShare">Share card</button><button class="btn sig" id="mNext">Size it →</button></div>`);
   const svg=$('#mSvg');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg);
-  if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch()};
+  if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch(days)};
   $('#mNext').onclick=openTerminal;
+  const gate=h=>{const g=$('#mGate');g.innerHTML=h};
+  $$('#mDays button').forEach(b=>b.onclick=async()=>{const d=+b.dataset.d;if(d===days)return;if(d===30)return openMatch(30);
+    if(!isHolder())return gate(GATE('The 90-day view'));
+    gate('Loading 90 days from Lighter…');try{await loadLong(legs);openMatch(90)}catch(e){gate('Lighter’s 90-day history isn’t reachable right now. Try again in a moment.')}});
+  $('#mShare').onclick=()=>{if(!isHolder())return gate(GATE('Share cards','are'));
+    const url=shareCard({L,S,days,p,la,vt,vc:score>=3?'#ff9a3c':score===2?'#ffd166':'#4fd1ff',w30,w90,wdP,mddP:days===90?mddP:null,cr});
+    openModal(`<h3 style="margin:0 0 10px">Share card</h3><img src="${url}" alt="Pair check share card" style="width:100%;border-radius:12px;border:1px solid var(--line2)"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="btn sig" href="${url}" download="gapline-${L.join('-')}-vs-${S.join('-')}.png">Download image</a><button class="btn ghost" id="shBack">Back to the pair</button></div><p class="note" style="margin-top:10px">Shows the pair and its history only. Nothing from your account.</p>`);
+    $('#shBack').onclick=()=>openMatch(days)};
 }
+/* share card: a 1200x675 image of a pair check. Pair and market history only, never account data. */
+function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const sans='"Tektur",system-ui,sans-serif',mono='"Azeret Mono",ui-monospace,monospace';
+  x.fillStyle='#0a1211';x.fillRect(0,0,W,H);x.strokeStyle='rgba(200,255,230,.05)';x.lineWidth=1;for(let i=0;i<W;i+=40){x.beginPath();x.moveTo(i+.5,0);x.lineTo(i+.5,H);x.stroke()}for(let j=0;j<H;j+=40){x.beginPath();x.moveTo(0,j+.5);x.lineTo(W,j+.5);x.stroke()}
+  const t=(s,X,Y,f,c,al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
+  // logo: split coin
+  const lg=(cx,cy,r)=>{const g=[[-130,44],[-52,12],[-12,32],[36,-26],[130,-52]],s=r/100;x.save();x.translate(cx,cy);[[true,'#ff9a3c'],[false,'#4fd1ff']].forEach(([up,col])=>{x.save();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.lineTo(130*s,(up?-140:140)*s);x.lineTo(-130*s,(up?-140:140)*s);x.closePath();x.clip();x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=col;x.fill();x.restore()});x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.save();x.beginPath();x.arc(0,0,r+1,0,7);x.clip();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.strokeStyle='#0a1211';x.lineWidth=13*s;x.lineJoin='round';x.stroke();x.restore();x.restore()};
+  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade',W-50,74,'600 20px '+mono,'#8ea59b','right');
+  t('LONG',60,160,'700 20px '+mono,'#ff9a3c');t(o.L.join(' + '),60,220,'800 64px '+sans,'#eef5f1');
+  x.font='800 64px '+sans;const lw=x.measureText(o.L.join(' + ')).width;t('vs',60+lw+28,212,'600 26px '+mono,'#5f766d');
+  const sx=60+lw+80;t('SHORT',sx,160,'700 20px '+mono,'#4fd1ff');t(o.S.join(' + '),sx,220,'800 64px '+sans,'#eef5f1');
+  x.font='800 20px '+mono;const bw=x.measureText(o.vt).width+36;x.fillStyle=o.vc;x.beginPath();x.roundRect(W-50-bw,180,bw,40,10);x.fill();t(o.vt,W-50-bw/2,207,'800 20px '+mono,'#071010','center');
+  // chart
+  const cx0=60,cy0=270,cw=W-120,ch=250,all=o.p.concat(o.la),lo=Math.min(...all),hi=Math.max(...all),n=o.p.length;const X=i=>cx0+i/(n-1)*cw,Y=v=>cy0+(hi-v)/(hi-lo||1)*ch;
+  x.strokeStyle='rgba(200,255,230,.12)';x.setLineDash([4,6]);x.beginPath();x.moveTo(cx0,Y(1));x.lineTo(cx0+cw,Y(1));x.stroke();x.setLineDash([]);
+  const path=(a,col,w,glow)=>{x.save();if(glow){x.shadowColor=col;x.shadowBlur=14}x.strokeStyle=col;x.lineWidth=w;x.lineJoin='round';x.beginPath();a.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();x.restore()};
+  path(o.la,'rgba(255,255,255,.45)',2,false);path(o.p,'#ff9a3c',4,true);
+  t(`Ember: the pair · White: the long side alone · ${o.days} days of Lighter daily closes`,60,560,'500 17px '+mono,'#8ea59b');
+  const stats=[['This month',pc(o.w30)],...(o.w90!=null?[['90 days',pc(o.w90)]]:[]),['Worst day',pc(o.wdP)],...(o.mddP!=null?[['Max drawdown',pc(o.mddP)]]:[]),['Correlation',o.cr.toFixed(2)]];
+  const sw=(W-120)/stats.length;stats.forEach(([k,v],i)=>{t(k.toUpperCase(),60+i*sw,604,'700 15px '+mono,'#5f766d');t(v,60+i*sw,640,'800 30px '+sans,'#eef5f1')});
+  return cv.toDataURL('image/png')}
 const T={mode:'eq',amt:1000,tp:15,sl:8,w:{}};
 function weights(){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));
   if(T.mode==='eq'){legs.forEach(([s,k])=>T.w[s]=100/(k==='l'?B.L.length:B.S.length))}
@@ -272,7 +311,7 @@ $('#howBtn').onclick=startTour;
 /* ====== live refresh when the host allows it ====== */
 async function live(){try{
   const r=await fetch(CONFIG.api+'orderBookDetails',{cache:'no-store'});if(!r.ok)return false;const j=await r.json();const ids={};
-  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
+  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
   try{const f=await (await fetch(CONFIG.api+'funding-rates',{cache:'no-store'})).json();(f.funding_rates||[]).forEach(x=>{if(x.exchange==='lighter'&&M[x.symbol])M[x.symbol].f=+(x.rate*1095*100).toFixed(1)})}catch(e){}
   if(!LIVE){LIVE=true;const now=Date.now();const syms=Object.keys(ids);for(let i=0;i<syms.length;i+=6){await Promise.all(syms.slice(i,i+6).map(async s=>{try{const c=await (await fetch(`${CONFIG.api}candles?market_id=${ids[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`)).json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8)M[s].c=cl.slice(-62)}catch(e){}}))}SNAP=new Date()}
   renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}
