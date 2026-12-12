@@ -54,7 +54,7 @@ body.docs .bar .dl{display:flex}
  <div class="dg">
   <nav class="dside" id="dside">
    <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
-   <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
+   <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-links">Pair links</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
    <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-gapl">$GAPL</a><a href="#d-hold">Holder perks</a>
   </nav>
@@ -81,7 +81,7 @@ body.docs .bar .dl{display:flex}
    </section>
 
    <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
-    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or WalletConnect, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
+    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or Bitget Wallet, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
     <div class="dlr"><b>Fund</b><span>Deposit USDG from your Robinhood Chain wallet straight into Lighter on Robinhood Chain. No bridge. Your first deposit opens your Lighter account; the minimum is 1 USDG.</span></div>
     <div class="dlr"><b>Enable</b><span>One signature sets up a trading key. It opens and closes trades, and any withdrawal goes back to your own wallet.</span></div>
     <div class="dlr"><b>Trade</b><span>Choose a long and a short, then open your first basket.</span></div>
@@ -106,6 +106,11 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Momentum</b><span>Is the long side ahead of the short side over the last week and month?</span></div>
     <div class="dlr"><b>Same game</b><span>How well the short protected the long: the worst single day for the pair and its volatility versus holding the long alone, over 30 days.</span></div>
     <div class="dlr"><b>Flip</b><span>If the pair is moving the wrong way, the match suggests flipping long and short.</span></div>
+   </section>
+
+   <section class="ds" id="d-links"><h2>Pair links</h2><p>Every pair has its own link: gapline.trade/p/LONG-SHORT, for example gapline.trade/p/NVDA-AMD. Opening it loads that basket and its match. Several markets on one side are separated by commas, as in gapline.trade/p/NVDA,AMD-INTC.</p>
+    <div class="dlr"><b>Copy link</b><span>In the match, next to Share card. The pair of the day on the home page has one too.</span></div>
+    <div class="dlr"><b>Pair of the day</b><span>Picked once a day from the Ideas board, among pairs where both sides trade at least $500K a day. Like every idea, it is a reading of the data, not a forecast.</span></div>
    </section>
 
    <section class="ds" id="d-term"><h2>The terminal</h2><p>Set weights, size and exits in one place. Open fires every leg at once.</p>
@@ -150,10 +155,12 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>The board</b><span>Free for everyone.</span></div>
    </section>
 
-   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with its reasoning, tracked from the moment it goes up, including its worst drawdown. Posting calls isn't live yet.</p>
-    <div class="dlr"><b>A call</b><span>Your long and short, your reasoning, what would invalidate it, a time frame, exit levels if you want them, and if you hold the position yourself.</span></div>
-    <div class="dlr"><b>The record</b><span>Calls can't be edited or removed. Updates are timestamped, and early exits are recorded at the price they closed.</span></div>
-    <div class="dlr"><b>Follow</b><span>Loads that basket into Build. Posting your own calls is coming soon.</span></div>
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with the reasoning behind it, tracked from the minute it goes up. Posting is in early access: $GAPL holders post first, and everyone can read and follow.</p>
+    <div class="dlr"><b>Posting</b><span>Pick a long and a short, write why, and sign the call with your wallet. The signature is free: no gas, no approval. Holders (100,000+ GAPL) can post 2 calls a day, Core holders (1,000,000+ GAPL) 5.</span></div>
+    <div class="dlr"><b>Prices</b><span>The server records Lighter's last price for every leg at the minute the call is posted, so an entry can't be chosen after the fact.</span></div>
+    <div class="dlr"><b>The record</b><span>Calls can't be edited or deleted. The author can close a call: the exit is recorded at Lighter's price at that minute, and early exits count toward the record. The signed message is stored with each call, so anyone can check who posted it.</span></div>
+    <div class="dlr"><b>Result</b><span>Equal weight: the average move of the long legs minus the average move of the short legs, from entry to exit, or to now while the call is open. Funding and trading costs are not included.</span></div>
+    <div class="dlr"><b>Follow</b><span>Following an author is kept in your browser and collects their calls in one tab. Check pair loads a call's basket into the match.</span></div>
    </section>
 
    <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline charges no fee today. You pay Lighter's own trading fee, and every leg pays or earns funding.</p>
@@ -166,15 +173,18 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
     <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
     <div class="dlr"><b>Dev buy</b><span>The launch wallet's opening buy, 14,229,133 GAPL (1.42% of supply), was sent to the dead address on launch day. <a href="https://robin.etherscan.io/tx/0x989ee55b9fef75354da255fbc247b3650bd16206e48052186588996edc877a48" target="_blank" rel="noopener">See the transaction</a>.</span></div>
+    <div class="dlr" data-burnwrap hidden><b>Burned</b><span><span class="mono" data-burn>0</span> GAPL held by the dead address, read live from Robinhood Chain. Burns are transfers to 0x…dEaD, so anyone can check them. <a href="https://robin.etherscan.io/token/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae?a=0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener">See them on the explorer</a>.</span></div>
     <div class="dlr"><b>Where</b><span><a href="https://ponsfamily.com/launchpad/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae" target="_blank" rel="noopener">Pons</a>. The contract address is only ever posted here and by @gaplinetrade.</span></div>
    </section>
 
-   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign.</p>
+   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign. Posting a call asks for one free signature.</p>
     <div class="dlr"><b>Holder</b><span>100,000+ GAPL in the connected wallet.</span></div>
-    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Same perks, Core badge.</span></div>
+    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Everything a Holder gets, plus Core Lab and a Core badge.</span></div>
     <div class="dlr"><b>Badge</b><span>Shown next to your wallet in the app.</span></div>
     <div class="dlr"><b>90-day pair check</b><span>Three months of Lighter daily closes and the pair's max drawdown. Everyone else sees 30 days.</span></div>
     <div class="dlr"><b>Share cards</b><span>Turn a pair check into a ready-to-post image. Pair and history only, never account data. New features open to holders first.</span></div>
+    <div class="dlr"><b>Calls</b><span>Early access: holders post first, 2 calls a day, Core holders 5. Reading and following stay open to everyone.</span></div>
+    <div class="dlr"><b>Core Lab</b><span>Core only. A 180-day pair check with drawdown, best and worst days; an exit simulator that tests your target and stop on every day of the last six months; and a correlation map of the most traded markets in any deck.</span></div>
     <div class="dlr"><b>Free for all</b><span>Trading, Ideas and Markets.</span></div>
     <p class="note" style="margin-top:20px">Every figure on this page comes with its source.</p>
    </section>

@@ -228,14 +228,14 @@
  <div class="wrap" style="max-width:1100px">
   <div class="cl">
    <div>
-    <div class="panel"><p class="note" style="margin:0 0 10px;color:var(--ink2)">Connect a wallet to post a call. Your Robinhood Chain address is your account.</p><button class="btn sig" style="width:100%" data-need="connect">✎ NEW CALL</button></div>
-    <p class="note" style="padding:12px 4px">Each call is its author's opinion. Gapline tracks it from the moment it is posted and makes no predictions.</p>
+    <div class="panel" id="clLeft"><p class="note" style="margin:0 0 10px;color:var(--ink2)">Connect a wallet to post a call.</p><button class="btn sig" style="width:100%" data-need="connect">✎ NEW CALL</button></div>
+    <p class="note" style="padding:12px 4px">Each call is its author's opinion. Gapline records Lighter's prices when it is posted, tracks it from there and makes no predictions.</p>
    </div>
    <div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2>CALLS</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg"><button class="on">All</button><button>In the trade</button><button>Following</button></div><div class="seg"><button class="on">New</button><button>Most followed</button></div></div></div>
-    <div class="panel empty"><b>No calls yet</b>A call is a pair posted with the reasoning behind it. Its result is tracked from the minute it is published until it closes, and the full record stays public. You can post one straight from an idea, from a chart, or from any position you hold.<br><br><a class="btn ghost sm" href="#ideas">SEE TODAY'S IDEAS</a></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2>CALLS</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="clF"><button data-f="all" class="on">All</button><button data-f="open">In the trade</button><button data-f="following">Following</button></div><div class="seg" id="clS"><button data-s="new" class="on">New</button><button data-s="top">Top</button></div></div></div>
+    <div id="clList"><div class="panel empty"><b>Loading calls…</b></div></div>
    </div>
-   <div class="panel"><div class="lbl" style="color:var(--ink)">Most followed, 30 days</div><p class="note" style="color:var(--ink2)">Nobody followed a call yet.</p><p class="note">Early exits still count toward the record.</p></div>
+   <div class="panel" id="clTop"><div class="lbl" style="color:var(--ink)">Top callers, 30 days</div></div>
   </div>
  </div>
 </section>

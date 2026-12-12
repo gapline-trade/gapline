@@ -9,6 +9,10 @@ const CONFIG={
   // holder perks: tiers read from the connected wallet's $GAPL balance (whole tokens)
   holder:{holder:100000, core:1000000},
   pons:'https://ponsfamily.com/launchpad/',
+  dead:'0x000000000000000000000000000000000000dEaD',   // burn address: the live burn counter reads its $GAPL balance
+  site:'https://gapline.trade',
+  // Calls early access. worker.js enforces the same rules (CALLS_RULES).
+  calls:{minTier:1, perDay:{1:2,2:5}, why:240},
   // Robinhood Chain (wallet side)
   chainId:4663, chainHex:'0x1237', chainName:'Robinhood Chain',
   rpc:'https://rpc.mainnet.chain.robinhood.com', explorer:'https://robinhoodchain.blockscout.com',
@@ -83,7 +87,7 @@ function renderTape(){const t=byVol().slice(0,20).map(o=>`<span><b>${esc(o.s)}</
 /* ====== router ====== */
 const ROUTES=['home','build','ideas','calls','markets','portfolio','positions','docs'];
 const RENDER={};let CUR='';
-function route(){let h=(location.hash||'#home').slice(1);let sub=null;if(h.startsWith('d-')){sub=h;h='docs'}if(!ROUTES.includes(h))h='home';
+function route(){let h=(location.hash||'#home').slice(1);let sub=null,pr=null;if(h.startsWith('d-')){sub=h;h='docs'}if(h.startsWith('pair/')){pr=parsePair(h.slice(5));h='build';if(pr)setBasket(pr.L,pr.S);else toast('That pair is not on the board');history.replaceState(null,'','#build');document.title='Gapline'}if(!ROUTES.includes(h))h='home';
   $$('.route').forEach(r=>r.classList.toggle('on',r.dataset.route===h));
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===h));
   document.body.classList.toggle('docs',h==='docs');
@@ -91,16 +95,35 @@ function route(){let h=(location.hash||'#home').slice(1);let sub=null;if(h.start
   if(RENDER[h])RENDER[h]();
   CUR=h;
   if(sub){const el=document.getElementById(sub);if(el)setTimeout(()=>el.scrollIntoView({behavior:RM?'auto':'smooth'}),40)}else window.scrollTo(0,0);
+  if(pr)setTimeout(openMatch,300);
   if(h==='build')setTimeout(maybeTour,500);
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{closeModal();route()});
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+/* pair links: #pair/NVDA-AMD in the app, gapline.trade/p/NVDA-AMD to share (the worker adds a preview and forwards here) */
+function parsePair(str){try{str=decodeURIComponent(str)}catch(e){}const m=String(str).toUpperCase().match(/^([A-Z0-9,+]+)-([A-Z0-9,+]+)$/);if(!m)return null;const side=x=>[...new Set(x.split(/[,+]/).filter(s=>M[s]))].slice(0,4);const L=side(m[1]),S=side(m[2]).filter(s=>!L.includes(s));return L.length&&S.length?{L,S}:null}
+const pairPath=(L,S)=>L.join(',')+'-'+S.join(',');
+const pairLink=(L,S)=>CONFIG.site+'/p/'+pairPath(L,S);
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied')}catch(e){toast(t)}}
 
 /* ====== HOME ====== */
-const HERO={L:['SPCX'],S:['OPENAI'],n:32};
+const HERO={L:['SPCX'],S:['OPENAI'],n:32,potd:null,user:false};
+/* pair of the day: picked once a day from the Ideas board, among pairs where both sides trade $500K+ a day */
+const utcDay=()=>new Date().toISOString().slice(0,10);
+function pairOfDay(){const day=utcDay(),sv=store.get('gl_potd',null),ok=a=>a&&a.length&&a.every(s=>M[s]);
+  if(sv&&sv.day===day&&ok(sv.L)&&ok(sv.S))return sv;
+  const liquid=i=>i.L.concat(i.S).every(s=>M[s].v>=5e5);
+  const pool=IDEAS.filter(i=>i.type==='price'&&liquid(i)).concat(IDEAS.filter(i=>i.type==='carry'&&liquid(i)));
+  const list=pool.length?pool:IDEAS.filter(i=>i.type!=='eyes');if(!list.length)return null;
+  const pick=list[Math.floor(Date.now()/864e5)%Math.min(list.length,5)];const r={day,L:pick.L,S:pick.S,type:pick.type};
+  if(LIVE)store.set('gl_potd',r);return r}
+function syncHero(){const p=pairOfDay();if(!p)return;HERO.potd=p;if(!HERO.user){HERO.L=[...p.L];HERO.S=[...p.S]}}
 function heroPick(){
   $('#heroPick').innerHTML=`${chips(HERO.L,'l')}<span class="vs">against</span>${chips(HERO.S,'s')}<button class="sw" id="hSw" aria-label="Swap sides"><svg><use href="#i-swap"/></svg></button><button class="btn sig" id="hGo">Start trading →</button>`;
-  $('#hSw').onclick=()=>{[HERO.L,HERO.S]=[HERO.S,HERO.L];renderHome(true)};
+  $('#hSw').onclick=()=>{[HERO.L,HERO.S]=[HERO.S,HERO.L];HERO.user=true;renderHome(true)};
+  const pd=HERO.potd,same=pd&&HERO.L.join()===pd.L.join()&&HERO.S.join()===pd.S.join(),flip=pd&&HERO.L.join()===pd.S.join()&&HERO.S.join()===pd.L.join();
+  $('#potdTag').innerHTML=pd&&(same||flip)?`<span class="potd"><i></i>${same?'Pair of the day':'Pair of the day, flipped'} · ${fmtDay(new Date())}</span><button class="potdl" id="potdCopy">Copy link</button>`:'';
+  if($('#potdCopy'))$('#potdCopy').onclick=()=>copyText(pairLink(HERO.L,HERO.S),'Pair link copied');
   $('#hGo').onclick=()=>{setBasket(HERO.L,HERO.S);go('build');setTimeout(openMatch,350)};
 }
 let heroAnim=0;
@@ -186,6 +209,13 @@ function fieldDraw(){
 }
 
 /* ideas engine (shared by home + ideas page) */
+/* ====== live burn counter: the $GAPL held by the dead address, read from Robinhood Chain ====== */
+const BURN={v:null};
+async function burnRead(){if(!CONFIG.contract||!CONFIG.dead)return;try{const data='0x70a08231'+CONFIG.dead.slice(2).toLowerCase().padStart(64,'0');
+  const j=await (await fetch(CONFIG.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:CONFIG.contract,data},'latest']})})).json();
+  if(!j||!j.result||j.result==='0x')return;BURN.v=Number(BigInt(j.result)/10n**12n)/1e6;renderBurn()}catch(e){}}
+function renderBurn(){if(BURN.v==null)return;const t=Math.round(BURN.v).toLocaleString('en-US');$$('[data-burn]').forEach(e=>e.textContent=t);$$('[data-burnwrap]').forEach(e=>e.hidden=false)}
+
 let IDEAS=[];
 function buildIdeas(){
   const out=[];const btc=M.BTC;
@@ -225,8 +255,9 @@ function homeIdeas(){
 }
 function homeCall(){
   const p=pairSeries(FD.L,FD.S,31)||[1,1];
-  $('#homeCall').innerHTML=`<div class="who"><span class="av"></span><div><b>Call it</b><small>Example of a published call</small></div></div><p>${$('#fdThesis').textContent}. The rest are priced as if they will catch up.</p><div class="row">${chips(FD.L,'l')}${chips(FD.S,'s')}</div><div class="mini"><svg class="cv" id="callSvg"></svg></div><div class="two"><div><small>Worst</small><div class="neg">${pc(dd(p).w)}</div></div><div><small>30 days</small><div class="${last(p)>=1?'pos':'neg'}">${pc(last(p)-1)}</div></div></div><div class="acts"><button class="btn ghost" data-need="connect">Call it</button><button class="btn sig" id="callTrade">Trade it</button></div>`;
+  $('#homeCall').innerHTML=`<div class="who"><span class="av"></span><div><b>Call it</b><small>Example of a published call</small></div></div><p>${$('#fdThesis').textContent}. The rest are priced as if they will catch up.</p><div class="row">${chips(FD.L,'l')}${chips(FD.S,'s')}</div><div class="mini"><svg class="cv" id="callSvg"></svg></div><div class="two"><div><small>Worst</small><div class="neg">${pc(dd(p).w)}</div></div><div><small>30 days</small><div class="${last(p)>=1?'pos':'neg'}">${pc(last(p)-1)}</div></div></div><div class="acts"><button class="btn ghost" id="callIt">Call it</button><button class="btn sig" id="callTrade">Trade it</button></div>`;
   spark($('#callSvg'),p,'#ff9a3c',true);
+  $('#callIt').onclick=()=>openCallComposer(FD.L,FD.S);
   $('#callTrade').onclick=()=>{setBasket(FD.L,FD.S);go('build');setTimeout(openMatch,350)};
 }
 function spark(svg,arr,col,area){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const lo=Math.min(...arr),hi=Math.max(...arr);const pts=arr.map((v,i)=>[i/(arr.length-1)*W,4+(hi-v)/(hi-lo||1)*(H-8)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');const id='g'+Math.random().toString(36).slice(2,7);
@@ -244,7 +275,7 @@ function stepper(){
   const tick=()=>{if(k>3)return;dots[k].classList.add('on');cols[k].classList.remove('off');$('#stFill').style.width=(k*33.33)+'%';k++;setTimeout(tick,650)};
   const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){tick();io.disconnect()}},{threshold:.4});io.observe($('#stepper'));
 }
-function renderHome(soft){heroPick();heroChart();if(!soft){fieldDraw();homeIdeas();homeCall();stepper();renderAccount()}else{homeIdeas()}}
+function renderHome(soft){syncHero();heroPick();heroChart();if(!soft){fieldDraw();homeIdeas();homeCall();stepper();renderAccount()}else{homeIdeas()}}
 RENDER.home=()=>renderHome();
 $('#fdCat').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;FD.cat=b.dataset.v;$$('#fdCat button').forEach(x=>x.classList.toggle('on',x===b));fieldDraw();homeCall();stepper()};
 $('#fdMet').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;FD.met=b.dataset.v;$$('#fdMet button').forEach(x=>x.classList.toggle('on',x===b));fieldDraw()};
@@ -267,4 +298,4 @@ function closeWay(){$('#wayo').classList.remove('on')}
 $('#wayX').onclick=closeWay;
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))closeWay()});
 $('#connectBtn').onclick=()=>openWay();
-document.addEventListener('click',e=>{const n=e.target.closest('[data-need="connect"]');if(n){e.preventDefault();if(LX.ready&&n.dataset.go){go(n.dataset.go);return}if(LX.ready)toast('Calls switch on soon. Trading is live: build a basket.');else openWay()}});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-need="connect"]');if(n){e.preventDefault();if(LX.ready&&n.dataset.go){go(n.dataset.go);return}if(LX.ready)go('build');else openWay()}});

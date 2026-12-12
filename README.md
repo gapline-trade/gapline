@@ -23,7 +23,11 @@ The whole app is one static page. It runs in your browser and talks directly to 
 | **Ideas** | Pair ideas ranked from live price, funding and open interest, with every number shown. |
 | **Markets** | Every perp on Lighter RH, grouped by sector, price and volume. |
 | **Portfolio / Positions** | Your baskets and open legs, with live P&L, ready to close in one click. |
+| **Calls** | Pairs posted with the reasoning behind them, signed by the author's wallet and tracked from Lighter's price at the minute they go up. Early access: $GAPL holders post first. |
+| **Core Lab** | For $GAPL Core holders: a 180-day pair check, an exit simulator and a correlation map for any deck. |
 | **Docs** | How Gapline works, fees, and the $GAPL token. |
+
+Also: pair links (`/p/NVDA-AMD` opens that pair's match), a pair of the day on the home page, and a live counter of the $GAPL held by the dead address.
 
 ## How trading works
 
@@ -59,7 +63,15 @@ Then open `dist/index.html` in a browser.
 2. In Cloudflare, open **Workers & Pages**, create or open a Worker, and choose **Edit code**.
 3. Replace everything in the editor with the contents of `dist/worker.js` and click **Deploy**.
 
-The Worker serves the page with nothing else attached, so no secrets or environment variables are needed.
+The Worker serves the page, pair links (`/p/LONG-SHORT`, with their own preview text) and the Calls API (`/api/calls`). No secrets are needed.
+
+Calls store their record in a Cloudflare D1 database:
+
+1. In Cloudflare, open **Storage & Databases → D1** and create a database (any name, for example `gapline`).
+2. Open the Worker, then **Settings → Bindings → Add → D1 database**. Set the variable name to `DB` and pick that database.
+3. Deploy. The Worker creates its table on the first request.
+
+Without the binding everything else works and the Calls page says posting is switching on. Wallet signatures are checked with Robinhood Chain's `ecrecover` precompile, and entry and exit prices come from Lighter at the minute of posting, so neither can be chosen by the client.
 
 ## Configuration
 
@@ -69,6 +81,8 @@ All settings are at the top of [`src/10-core.js`](src/10-core.js) in `CONFIG`:
 | --- | --- |
 | `contract` | The $GAPL contract address, shown on the site once it is set. |
 | `holder` | $GAPL balances for the Holder and Core tiers. The app reads the connected wallet's balance with `balanceOf`; nothing is staked or approved. |
+| `dead` | The burn address. The home page and docs show its live $GAPL balance. |
+| `calls` | Calls early access: the lowest tier that can post and calls per day by tier. `CALLS_RULES` in `scripts/worker.template.js` enforces the same numbers on the server. |
 | `links` | X and GitHub links in the header and footer. A link left empty is hidden. |
 | `integrator` | Optional partner fee through Lighter's integrator program. `account: 0` turns it off. |
 | `slippage` | How far past the best price a market order may fill. |
@@ -86,9 +100,10 @@ src/            the page, split into parts that are joined in name order
   06-go-runtime.html  Go WebAssembly runtime for the signer
   10-core.js      settings, data, router, home
   11-views.js     Build, Ideas, Markets, Portfolio, Positions
-  12-trading.js   wallet, Lighter account, signing, orders
+  12-trading.js   wallet, Lighter account, signing, orders, holder perks
+  12b-calls.js    Calls: feed, posting, closing
   13-init.js      start-up
-scripts/        build script and Worker template
+scripts/        build script and Worker template (pair links, Calls API)
 dist/           built files (index.html, worker.js)
 brand/          logo
 ```

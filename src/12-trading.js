@@ -92,16 +92,18 @@ function renderHolder(){const b=$('#holderBadge');if(b){b.hidden=!HOLD.tier;b.cl
   const c=$('#holderCard');if(c)c.innerHTML=holderCardHTML()}
 function holderCardHTML(){const H=CONFIG.holder;
   if(HOLD.tier)return `<div class="hcard on"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>$GAPL ${tierName(HOLD.tier)}</b><span class="mono">${fmtTok(HOLD.bal)} GAPL · perks unlocked</span></div><button class="btn ghost sm" data-perks>Perks</button></div>`;
-  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards and a holder badge.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
+  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards, early access to Calls and a holder badge. ${fmtTok(H.core)}+ adds Core Lab.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
   return `<div class="hcard"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>Holder perks</b><span>${esc(msg)}</span></div><button class="btn ghost sm" data-perks>See perks</button></div>`}
 function openPerks(){const H=CONFIG.holder,t=HOLD.tier;
   const row=(ok,name,desc)=>`<div class="perk ${ok?'on':''}"><span class="pkx">${ok?'✓':'○'}</span><div><b>${name}</b><span>${desc}</span></div></div>`;
-  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign.</p>
+  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign. Posting a call asks for one free signature.</p>
    <div class="acrow"><span class="note">${LX.addr?short(LX.addr):'No wallet connected'}</span><b class="mono">${HOLD.bal==null?'—':fmtTok(HOLD.bal)+' GAPL'}</b></div>
-   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core badge</span></div></div>
+   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core Lab</span></div></div>
    ${row(t>0,'Holder badge','Shown next to your wallet in the app.')}
    ${row(t>0,'90-day pair check','Three months of Lighter daily closes plus the pair’s max drawdown. Everyone else sees 30 days.')}
    ${row(t>0,'Share cards · early access','Turn any pair check into a ready-to-post image. New features like this open to holders first.')}
+   ${row(t>0,'Calls · early access','Post pairs with your reasoning while posting is open to holders first. Holders post 2 a day, Core 5.')}
+   ${row(t>=2,'Core Lab · Core only','180-day pair check, an exit simulator and a correlation map for any deck.')}
    <p class="note" style="margin:14px 0 0">Trading, Ideas and Markets stay free for everyone.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${LX.addr?'<button class="btn ghost" id="pkRe">Check again</button>':'<button class="btn sig" id="pkConn">Connect wallet</button>'}<a class="btn ${t?'ghost':'sig'}" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);
   if($('#pkRe'))$('#pkRe').onclick=async()=>{$('#pkRe').textContent='Checking…';await refreshHolder();openPerks()};

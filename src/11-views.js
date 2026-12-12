@@ -144,10 +144,11 @@ function openMatch(days){days=days===90?90:30;if(!B.L.length||!B.S.length){toast
    <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div>${w90!=null?`<div class="bb"><span>90 days</span>${bar(w90,mx)}<b class="${w90>=0?'pos':'neg'}">${pc(w90)}</b></div>`:''}</div>
    <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div>${days===90?`<div class="bb"><span>Max drawdown</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(mddL)}</span></span><b class="neg">${pc(mddP)}</b></div>`:''}</div></div>
    <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. ${days} days on Lighter daily closes.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mShare">Share card</button><button class="btn sig" id="mNext">Size it →</button></div>`);
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mLink">Copy link</button><button class="btn ghost" id="mShare">Share card</button><button class="btn ghost" id="mLab">Core Lab</button><button class="btn ghost" id="mCall">Call it</button><button class="btn sig" id="mNext">Size it →</button></div>`);
   const svg=$('#mSvg');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg);
   if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch(days)};
   $('#mNext').onclick=openTerminal;
+  $('#mLink').onclick=()=>copyText(pairLink(L,S),'Pair link copied');$('#mLab').onclick=()=>openLab();$('#mCall').onclick=()=>openCallComposer(L,S);
   const gate=h=>{const g=$('#mGate');g.innerHTML=h};
   $$('#mDays button').forEach(b=>b.onclick=async()=>{const d=+b.dataset.d;if(d===days)return;if(d===30)return openMatch(30);
     if(!isHolder())return gate(GATE('The 90-day view'));
@@ -164,7 +165,7 @@ function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.
   const t=(s,X,Y,f,c,al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
   // logo: split coin
   const lg=(cx,cy,r)=>{const g=[[-130,44],[-52,12],[-12,32],[36,-26],[130,-52]],s=r/100;x.save();x.translate(cx,cy);[[true,'#ff9a3c'],[false,'#4fd1ff']].forEach(([up,col])=>{x.save();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.lineTo(130*s,(up?-140:140)*s);x.lineTo(-130*s,(up?-140:140)*s);x.closePath();x.clip();x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=col;x.fill();x.restore()});x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.save();x.beginPath();x.arc(0,0,r+1,0,7);x.clip();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.strokeStyle='#0a1211';x.lineWidth=13*s;x.lineJoin='round';x.stroke();x.restore();x.restore()};
-  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade',W-50,74,'600 20px '+mono,'#8ea59b','right');
+  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade/p/'+pairPath(o.L,o.S),W-50,74,'600 20px '+mono,'#8ea59b','right');
   t('LONG',60,160,'700 20px '+mono,'#ff9a3c');t(o.L.join(' + '),60,220,'800 64px '+sans,'#eef5f1');
   x.font='800 64px '+sans;const lw=x.measureText(o.L.join(' + ')).width;t('vs',60+lw+28,212,'600 26px '+mono,'#5f766d');
   const sx=60+lw+80;t('SHORT',sx,160,'700 20px '+mono,'#4fd1ff');t(o.S.join(' + '),sx,220,'800 64px '+sans,'#eef5f1');
@@ -178,6 +179,63 @@ function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.
   const stats=[['This month',pc(o.w30)],...(o.w90!=null?[['90 days',pc(o.w90)]]:[]),['Worst day',pc(o.wdP)],...(o.mddP!=null?[['Max drawdown',pc(o.mddP)]]:[]),['Correlation',o.cr.toFixed(2)]];
   const sw=(W-120)/stats.length;stats.forEach(([k,v],i)=>{t(k.toUpperCase(),60+i*sw,604,'700 15px '+mono,'#5f766d');t(v,60+i*sw,640,'800 30px '+sans,'#eef5f1')});
   return cv.toDataURL('image/png')}
+/* ====== Core Lab: deeper history for $GAPL Core holders (1M+). Same Lighter daily closes, longer windows. ====== */
+const HISTC={};
+async function loadHist(syms,days,tolerant){const now=Date.now();const res=await Promise.allSettled(syms.map(async s=>{if(HISTC[s]&&HISTC[s].length>=Math.min(days,120))return s;const id=MID[s];if(id==null)throw new Error('live data');
+  const c=await (await fetch(`${CONFIG.api}candles?market_id=${id}&resolution=1d&start_timestamp=${now-86400e3*(days+5)}&end_timestamp=${now}&count_back=${days+5}`)).json();
+  const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length<60)throw new Error('history');cl[cl.length-1]=M[s].p;HISTC[s]=cl;return s}));
+  const ok=res.filter(r=>r.status==='fulfilled').map(r=>r.value);if(!tolerant&&ok.length<syms.length)throw res.find(r=>r.status==='rejected').reason;return ok}
+function withHist(syms,fn){const keep={};syms.forEach(s=>{keep[s]=M[s].c;M[s].c=HISTC[s]});try{return fn()}finally{syms.forEach(s=>M[s].c=keep[s])}}
+const LAB={tab:'check',tp:null,sl:null,maxd:30,sec:null};
+const labK=(a,b,c='',d='')=>`<div><small>${a}</small><b class="${c}">${b}</b>${d?`<em>${d}</em>`:''}</div>`;
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+async function openLab(tab){if(tab)LAB.tab=tab;
+  if(HOLD.tier<2){openModal(`<h3 style="margin:0 0 6px">Core Lab</h3><p class="note" style="margin:0 0 12px">Six months of pair history, an exit simulator and a correlation map for any deck. Core Lab is for $GAPL Core holders (${fmtTok(CONFIG.holder.core)}+ GAPL), read straight from the connected wallet.</p>
+    <div class="labt"><div><b>180-day check</b><span>Six months of the pair: drawdown, best and worst days, how often it rose.</span></div><div><b>Exit simulator</b><span>Your target and stop, tested on every day of the last six months.</span></div><div><b>Correlation map</b><span>Which markets in a deck move together, so you can spot a real hedge.</span></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" data-perks>See perks</button><a class="btn sig" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);return}
+  const L=B.L,S=B.S;
+  openModal(`<div class="lab"><div class="labhd"><h3>Core Lab</h3><span class="hbadge sm t2">Core</span></div><div class="seg" id="labTabs">${[['check','180-day check'],['exit','Exit simulator'],['corr','Correlation map']].map(([k,t])=>`<button data-t="${k}" class="${LAB.tab===k?'on':''}">${t}</button>`).join('')}</div><div id="labBody"><p class="note">Loading Lighter history…</p></div></div>`);
+  $$('#labTabs button').forEach(b=>b.onclick=()=>openLab(b.dataset.t));
+  const body=$('#labBody');
+  try{if(LAB.tab==='corr')return await labCorr(body);
+    if(!L.length||!S.length){body.innerHTML='<p class="note">Pick one market for each side first, then open Core Lab from that pair.</p>';return}
+    await loadHist(L.concat(S),185);LAB.tab==='check'?labCheck(body,L,S):labExit(body,L,S)}
+  catch(e){body.innerHTML=`<p class="note">Lighter’s history isn’t reachable right now. Try again in a moment.</p>`}}
+function labSeries(L,S){const legs=L.concat(S);return withHist(legs,()=>{const n=Math.min(...legs.map(s=>M[s].c.length));const N=Math.min(181,n);return {p:pairSeries(L,S,N),la:legSeries(L,N),sa:legSeries(S,N),N}})}
+function labHead(L,S){return `<div class="vd" style="margin:12px 0 2px">${chips(L,'l')}<span class="note">vs</span>${chips(S,'s')}</div>`}
+function labCheck(body,L,S){const {p,la,sa,N}=labSeries(L,S);const pr=sret(p);const up=pr.filter(x=>x>0).length/(pr.length||1);const vol=sd(pr)*Math.sqrt(365);const md=dd(p);const cr=corr(sret(la),sret(sa));
+  body.innerHTML=`${labHead(L,S)}<p class="note" style="margin:0 0 10px">${N-1} days of Lighter daily closes. A record of what happened, not a forecast.</p>
+   <div class="labk">${labK(`${N-1} days`,pc(last(p)-1),last(p)>=1?'pos':'neg')}${labK('Max drawdown',pc(md.w),'neg')}${labK('Worst day',pc(Math.min(...pr)),'neg')}${labK('Best day',pc(Math.max(...pr)),'pos')}${labK('Up days',Math.round(up*100)+'%')}${labK('Yearly swing',(vol*100).toFixed(0)+'%')}${labK('Correlation',cr.toFixed(2))}</div>
+   <div class="mch"><svg class="cv" id="labSvg"></svg></div><div class="note">Ember: the pair. White: the long side alone. Red band: the deepest drawdown.</div>`;
+  const svg=$('#labSvg'),n=p.length;let pk=0;for(let i=0;i<=md.wi;i++)if(p[i]>p[pk])pk=i;
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`<rect x="${X(pk).toFixed(1)}" y="0" width="${Math.max(2,X(md.wi)-X(pk)).toFixed(1)}" height="${H}" fill="rgba(255,107,129,.12)"/><path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.2" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg)}
+// open the basket at every daily close, walk forward until the target or the stop is hit, or the window runs out
+function simExits(p,tp,sl,maxd){const r={t:0,s:0,o:0,dt:[],ds:[],out:[]};for(let i=0;i<p.length-1;i++){let done=false;
+  for(let j=i+1;j<p.length&&j-i<=maxd;j++){const x=p[j]/p[i]-1;if(x>=tp){r.t++;r.dt.push(j-i);r.out.push(x);done=true;break}if(x<=-sl){r.s++;r.ds.push(j-i);r.out.push(x);done=true;break}}
+  if(!done&&i+maxd<=p.length-1){r.o++;r.out.push(p[i+maxd]/p[i]-1)}}r.n=r.t+r.s+r.o;return r}
+function labExit(body,L,S){const {p}=labSeries(L,S);if(LAB.tp==null){LAB.tp=T.tp;LAB.sl=T.sl}
+  body.innerHTML=`${labHead(L,S)}<p class="note" style="margin:0 0 12px">Had this basket been opened at the close of every day in the last ${p.length-1} days with this target and stop, which would it have hit first? Daily closes only, so moves inside a day are not counted.</p>
+   <div class="labin"><label>Target %<input id="lbTp" type="number" min="1" max="200" step="0.5" value="${LAB.tp}"></label><label>Stop %<input id="lbSl" type="number" min="1" max="90" step="0.5" value="${LAB.sl}"></label><label>Give up after (days)<input id="lbMd" type="number" min="3" max="90" step="1" value="${LAB.maxd}"></label></div><div id="labRes"></div>`;
+  const run=()=>{const r=simExits(p,LAB.tp/100,LAB.sl/100,LAB.maxd);const pct=x=>r.n?x/r.n*100:0;
+    $('#labRes').innerHTML=r.n?`<div class="labbar"><i style="width:${pct(r.t)}%;background:var(--up)"></i><i style="width:${pct(r.s)}%;background:var(--neg)"></i><i style="width:${pct(r.o)}%;background:var(--dim)"></i></div>
+     <div class="labk">${labK('Target first',`${r.t} of ${r.n}`,'pos',med(r.dt)!=null?`median ${med(r.dt)} days`:'')}${labK('Stop first',`${r.s} of ${r.n}`,'neg',med(r.ds)!=null?`median ${med(r.ds)} days`:'')}${labK(`Neither in ${LAB.maxd} days`,`${r.o} of ${r.n}`)}${labK('Average result',pc(mean(r.out)),mean(r.out)>=0?'pos':'neg')}</div>`:'<p class="note">Not enough history for this window.</p>'};
+  const rd=()=>{const tp=+$('#lbTp').value,sl=+$('#lbSl').value,md=Math.round(+$('#lbMd').value);if(tp>0&&sl>0&&md>=3&&md<=90){LAB.tp=tp;LAB.sl=sl;LAB.maxd=md;run()}};['#lbTp','#lbSl','#lbMd'].forEach(id=>$(id).oninput=rd);run()}
+async function labCorr(body){const decks=['Top',...SECS];if(!LAB.sec)LAB.sec=B.L[0]&&M[B.L[0]]?M[B.L[0]].sec:'Stocks';
+  const sel=`<div class="labin"><label>Deck<select id="lbSec">${decks.map(s=>`<option value="${s}" ${s===LAB.sec?'selected':''}>${SECN[s]||s}</option>`).join('')}</select></label></div>`;
+  const pickDeck=()=>{$('#lbSec').onchange=e=>{LAB.sec=e.target.value;labCorr(body)}};
+  const list=deckList(LAB.sec).slice(0,10).map(o=>o.s);
+  if(list.length<3){body.innerHTML=sel+'<p class="note">This deck has fewer than three markets.</p>';pickDeck();return}
+  body.innerHTML=sel+`<p class="note">Loading 90 days for ${list.length} markets…</p>`;pickDeck();
+  const syms=await loadHist(list,95,true);if(syms.length<3){body.innerHTML=sel+'<p class="note">Lighter’s history isn’t reachable right now. Try again in a moment.</p>';pickDeck();return}
+  const R={};syms.forEach(s=>{const c=HISTC[s].slice(-91);R[s]=c.slice(1).map((v,i)=>v/c[i]-1)});
+  const col=v=>{const a=Math.min(1,Math.abs(v));return v>=0?`rgba(255,154,60,${(.1+a*.8).toFixed(2)})`:`rgba(79,209,255,${(.1+a*.8).toFixed(2)})`};
+  const lab2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2).replace(/^0/,'');
+  let g=`<div class="corr" style="grid-template-columns:64px repeat(${syms.length},minmax(0,1fr))"><span></span>${syms.map(s=>`<span class="cx">${esc(s)}</span>`).join('')}`;
+  syms.forEach(a=>{g+=`<span class="cy">${esc(a)}</span>`;syms.forEach(b=>{if(a===b){g+='<span class="cc self"></span>';return}const v=corr(R[a],R[b]);g+=`<button class="cc" data-a="${a}" data-b="${b}" style="background:${col(v)}" title="Long ${a} / short ${b}: ${v.toFixed(2)}">${lab2(v)}</button>`})});
+  g+='</div>';
+  body.innerHTML=sel+`<p class="note" style="margin:8px 0 12px">How the ${syms.length} most traded markets in this deck moved together over 90 days of daily closes. Orange: they move together, so one can hedge the other. Blue: they move apart. Tap a square to check that pair, with the row market long.</p>${g}`;pickDeck();
+  $$('.corr .cc[data-a]').forEach(b=>b.onclick=()=>{setBasket([b.dataset.a],[b.dataset.b]);openMatch()})}
 const T={mode:'eq',amt:1000,tp:15,sl:8,w:{}};
 function weights(){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));
   if(T.mode==='eq'){legs.forEach(([s,k])=>T.w[s]=100/(k==='l'?B.L.length:B.S.length))}
@@ -218,8 +276,8 @@ function ideaCard(i,k){const nm={price:'PRICE',carry:'CARRY',eyes:'EYES ON'}[i.t
   <div class="pr">${coin(i.L[0])}<span class="pos">${esc(i.L[0])}</span><span class="vs">VS</span>${coin(i.S[0])}<span class="dn">${esc(i.S[0])}</span></div>
   <div class="tx"><p>${i.why}</p><p><b class="rk">RISK</b>${esc(i.risk)}</p></div>
   <div class="ks"><span>Worst day <b>${pc(i.wd)}</b></span><span>Same game <b>${i.c.toFixed(2)}</b></span><span>7D <b>${pc(i.r7)}</b></span><span>Funding ${fund>=0?'pays':'costs'} <b>${Math.abs(fund*100).toFixed(1)}%</b></span></div>
-  <div class="bt"><button class="btn sig sm" data-b="${IDEAS.indexOf(i)}">BUILD IT →</button><button class="btn ghost sm" data-c="${IDEAS.indexOf(i)}">CHART</button><button class="btn ghost sm" data-need="connect">CALL OUT</button></div></article>`}
-function bindIdeas(root){root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.b];setBasket(i.L,i.S);go('build');setTimeout(openMatch,350)});root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.c];openChart(i.L,i.S)})}
+  <div class="bt"><button class="btn sig sm" data-b="${IDEAS.indexOf(i)}">BUILD IT →</button><button class="btn ghost sm" data-c="${IDEAS.indexOf(i)}">CHART</button><button class="btn ghost sm" data-call="${IDEAS.indexOf(i)}">CALL OUT</button></div></article>`}
+function bindIdeas(root){root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.b];setBasket(i.L,i.S);go('build');setTimeout(openMatch,350)});root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.c];openChart(i.L,i.S)});root.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.call];openCallComposer(i.L,i.S)})}
 RENDER.ideas=()=>{
   const btc=M.BTC;const secs=SECS.map(s=>({s,a:mean(LIST.filter(o=>o.sec===s).map(o=>ret(o,7)))})).sort((a,b)=>b.a-a.a);
   const top=IDEAS.find(i=>i.type==='eyes')||IDEAS[0];
@@ -314,6 +372,6 @@ async function live(){try{
   (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
   try{const f=await (await fetch(CONFIG.api+'funding-rates',{cache:'no-store'})).json();(f.funding_rates||[]).forEach(x=>{if(x.exchange==='lighter'&&M[x.symbol])M[x.symbol].f=+(x.rate*1095*100).toFixed(1)})}catch(e){}
   if(!LIVE){LIVE=true;const now=Date.now();const syms=Object.keys(ids);for(let i=0;i<syms.length;i+=6){await Promise.all(syms.slice(i,i+6).map(async s=>{try{const c=await (await fetch(`${CONFIG.api}candles?market_id=${ids[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`)).json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8)M[s].c=cl.slice(-62)}catch(e){}}))}SNAP=new Date()}
-  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}
+  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}if(CUR==='home')renderHome(true);
   return true}catch(e){return false}}
 

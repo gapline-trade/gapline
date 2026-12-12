@@ -10,7 +10,8 @@ const html = parts.filter((f) => f.endsWith('.html')).map((f) => read('src/' + f
 const js = parts.filter((f) => f.endsWith('.js')).map((f) => read('src/' + f)).join('');
 const page = html + '<script>\n' + js + '</script>\n</body>\n</html>\n';
 
-const worker = read('scripts/worker.template.js').replace('__HTML__', () => JSON.stringify(page));
+const og = readFileSync(new URL('scripts/og.jpg', root)).toString('base64');
+const worker = read('scripts/worker.template.js').replace('__HTML__', () => JSON.stringify(page)).replace('__OG__', () => og);
 
 mkdirSync(new URL('dist/', root), { recursive: true });
 writeFileSync(new URL('dist/index.html', root), page);

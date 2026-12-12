@@ -6,6 +6,7 @@
 <title>Gapline</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'><rect width='24' height='24' fill='white'/><path d='M-2.3 16.84L6.28 13.32L10.68 15.52L15.96 9.14L26.3 6.28' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/></mask><clipPath id='c'><path d='M-2.3 16.84L6.28 13.32L10.68 15.52L15.96 9.14L26.3 6.28L26.3 30L-2.3 30Z'/></clipPath></defs><g mask='url(%23m)'><circle cx='12' cy='12' r='11.6' fill='%23ff9a3c'/><circle cx='12' cy='12' r='11.6' fill='%234fd1ff' clip-path='url(%23c)'/></g></svg>">
 <meta name="description" content="Pair trading on Robinhood Chain. Long one market, short another, and hold them as one basket.">
+<!--og--><meta property="og:type" content="website"><meta property="og:site_name" content="Gapline"><meta property="og:title" content="Gapline: pair trading on Robinhood Chain"><meta property="og:description" content="Long one market, short another, and hold them as one basket. Stocks, majors and memes on Lighter."><meta property="og:url" content="https://gapline.trade/"><meta property="og:image" content="https://gapline.trade/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@gaplinetrade"><meta name="twitter:image" content="https://gapline.trade/og.jpg"><!--/og-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600;700;800&family=Azeret+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -113,6 +114,36 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
 .perk.on .pkx{background:var(--up);border-color:var(--up);color:#071010;font-weight:800}.perk b{display:block;font-size:14px}.perk span{color:var(--muted);font-size:13px}
 #mGate a{color:var(--up)}
 @media (max-width:720px){.hbadge span{display:none}}
+
+/* burn counter, pair of the day */
+[data-burnwrap][hidden]{display:none!important}
+.burn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 0 18px;font:600 12px var(--mono);color:var(--muted)}
+.burn svg{color:var(--up);flex:none}.burn b{color:var(--ink);font-size:13px;letter-spacing:.02em}.burn a{color:var(--up);text-decoration:none}.burn a:hover{text-decoration:underline}
+.potdt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px;min-height:20px}
+.potd{display:inline-flex;align-items:center;gap:7px;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--up)}
+.potd i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up)}
+.potdl{font:600 11px var(--mono);color:var(--muted);text-decoration:underline;text-underline-offset:3px}.potdl:hover{color:var(--ink)}
+.hbadge.sm{height:20px;padding:0 6px;font-size:10px;margin-left:6px;cursor:default;gap:4px}
+/* core lab */
+.labhd{display:flex;align-items:center;gap:6px;margin:0 0 12px}.labhd h3{margin:0}
+.labt{display:grid;gap:10px}.labt div{padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.02)}.labt b{display:block}.labt span{color:var(--muted);font-size:13px}
+.labk{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:10px 0 14px}.labk div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.15)}
+.labk small{display:block;font:600 10px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}.labk b{font:800 18px var(--sans)}.labk em{display:block;font:500 11px var(--mono);color:var(--muted);font-style:normal}
+.labin{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}.labin label{display:flex;flex-direction:column;gap:4px;font:600 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.labin input,.labin select{height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:#0b1513;color:var(--ink);font:600 14px var(--mono);width:130px}.labin select{width:190px}
+.labbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.05);margin:4px 0 6px}.labbar i{display:block;height:100%}
+.corr{display:grid;gap:3px;align-items:center;max-width:620px}.corr .cx{font:700 10px var(--mono);color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.corr .cy{font:700 11px var(--mono);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.corr .cc{aspect-ratio:1;border-radius:6px;font:700 10px var(--mono);color:#0b0f10;display:flex;align-items:center;justify-content:center;transition:transform .15s var(--ease)}.corr button.cc:hover{transform:scale(1.12);outline:2px solid var(--ink)}.corr .cc.self{background:rgba(255,255,255,.05)}
+/* calls */
+.ccard{padding:16px 18px;border:1px solid var(--line2);border-radius:var(--rl);background:var(--card);margin-bottom:12px}
+.ccard .chd{display:flex;align-items:center;gap:10px}.ccard .av,.tcr .av{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.ccard .who{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}.ccard .who small{flex-basis:100%;color:var(--dim);font:500 12px var(--mono)}
+.ccard .res{text-align:right}.ccard .res small{display:block;font:600 10px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}.ccard .res b{font:800 20px var(--sans)}
+.ccard .row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}.ccard .why{margin:0 0 12px;color:var(--ink2);line-height:1.55;overflow-wrap:anywhere}
+.ccard .cf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.ccard .cf .note{font-size:11px}.ccard .bt{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:560px){.corr .cc{font-size:0}.corr .cx{font-size:8px}.labin input{width:100px}}
+.tcr{display:grid;grid-template-columns:16px 22px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.tcr .av{width:22px;height:22px}.tcr .hbadge{display:none}
+.cw{width:100%;padding:12px;border:1px solid var(--line2);border-radius:10px;background:#0b1513;color:var(--ink);font:15px/1.5 var(--sans);resize:vertical}.cw:focus{outline:1px solid rgba(var(--up-rgb),.6)}
 </style>
 </head>
 <body>
@@ -281,8 +312,9 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
   <div class="lp-hero">
    <div class="lp-left">
     <div class="ca"><b>$GAPL</b><span class="mut">Robinhood Chain</span><code id="caText">Contract posts at launch</code><button id="caCopy" aria-label="Copy contract"><svg><use href="#i-copy"/></svg></button></div>
+    <div class="burn" data-burnwrap hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8.4 1c.7 2.6 3.6 4 3.6 7.8A4 4 0 0 1 4 9c0-1.9 1-3.2 2-4 0 1.8.8 2.9 1.8 3.2C7.3 5.6 7.9 3.3 8.4 1z" fill="currentColor"/></svg><b data-burn>0</b><span>$GAPL burned so far</span><a href="https://robin.etherscan.io/token/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae?a=0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener">verify ↗</a></div>
     <h1 class="h1"><span>Trade the gap between</span> <span style="animation-delay:.1s">two markets, every</span> <span style="animation-delay:.2s">number in plain sight</span></h1>
-    <div class="pick" id="heroPick"></div>
+    <div class="potdt" id="potdTag"></div><div class="pick" id="heroPick"></div>
     <p class="note">or pick from <a href="#ideas" id="ideaCount">today's ideas</a> drawn from live data</p>
    </div>
    <div class="panel heroc">
@@ -578,14 +610,14 @@ main{position:relative;min-height:calc(100vh - 83px);background:radial-gradient(
  <div class="wrap" style="max-width:1100px">
   <div class="cl">
    <div>
-    <div class="panel"><p class="note" style="margin:0 0 10px;color:var(--ink2)">Connect a wallet to post a call. Your Robinhood Chain address is your account.</p><button class="btn sig" style="width:100%" data-need="connect">✎ NEW CALL</button></div>
-    <p class="note" style="padding:12px 4px">Each call is its author's opinion. Gapline tracks it from the moment it is posted and makes no predictions.</p>
+    <div class="panel" id="clLeft"><p class="note" style="margin:0 0 10px;color:var(--ink2)">Connect a wallet to post a call.</p><button class="btn sig" style="width:100%" data-need="connect">✎ NEW CALL</button></div>
+    <p class="note" style="padding:12px 4px">Each call is its author's opinion. Gapline records Lighter's prices when it is posted, tracks it from there and makes no predictions.</p>
    </div>
    <div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2>CALLS</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg"><button class="on">All</button><button>In the trade</button><button>Following</button></div><div class="seg"><button class="on">New</button><button>Most followed</button></div></div></div>
-    <div class="panel empty"><b>No calls yet</b>A call is a pair posted with the reasoning behind it. Its result is tracked from the minute it is published until it closes, and the full record stays public. You can post one straight from an idea, from a chart, or from any position you hold.<br><br><a class="btn ghost sm" href="#ideas">SEE TODAY'S IDEAS</a></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h2>CALLS</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="clF"><button data-f="all" class="on">All</button><button data-f="open">In the trade</button><button data-f="following">Following</button></div><div class="seg" id="clS"><button data-s="new" class="on">New</button><button data-s="top">Top</button></div></div></div>
+    <div id="clList"><div class="panel empty"><b>Loading calls…</b></div></div>
    </div>
-   <div class="panel"><div class="lbl" style="color:var(--ink)">Most followed, 30 days</div><p class="note" style="color:var(--ink2)">Nobody followed a call yet.</p><p class="note">Early exits still count toward the record.</p></div>
+   <div class="panel" id="clTop"><div class="lbl" style="color:var(--ink)">Top callers, 30 days</div></div>
   </div>
  </div>
 </section>
@@ -665,7 +697,7 @@ body.docs .bar .dl{display:flex}
  <div class="dg">
   <nav class="dside" id="dside">
    <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
-   <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
+   <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-links">Pair links</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
    <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-gapl">$GAPL</a><a href="#d-hold">Holder perks</a>
   </nav>
@@ -692,7 +724,7 @@ body.docs .bar .dl{display:flex}
    </section>
 
    <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
-    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or WalletConnect, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
+    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or Bitget Wallet, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
     <div class="dlr"><b>Fund</b><span>Deposit USDG from your Robinhood Chain wallet straight into Lighter on Robinhood Chain. No bridge. Your first deposit opens your Lighter account; the minimum is 1 USDG.</span></div>
     <div class="dlr"><b>Enable</b><span>One signature sets up a trading key. It opens and closes trades, and any withdrawal goes back to your own wallet.</span></div>
     <div class="dlr"><b>Trade</b><span>Choose a long and a short, then open your first basket.</span></div>
@@ -717,6 +749,11 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Momentum</b><span>Is the long side ahead of the short side over the last week and month?</span></div>
     <div class="dlr"><b>Same game</b><span>How well the short protected the long: the worst single day for the pair and its volatility versus holding the long alone, over 30 days.</span></div>
     <div class="dlr"><b>Flip</b><span>If the pair is moving the wrong way, the match suggests flipping long and short.</span></div>
+   </section>
+
+   <section class="ds" id="d-links"><h2>Pair links</h2><p>Every pair has its own link: gapline.trade/p/LONG-SHORT, for example gapline.trade/p/NVDA-AMD. Opening it loads that basket and its match. Several markets on one side are separated by commas, as in gapline.trade/p/NVDA,AMD-INTC.</p>
+    <div class="dlr"><b>Copy link</b><span>In the match, next to Share card. The pair of the day on the home page has one too.</span></div>
+    <div class="dlr"><b>Pair of the day</b><span>Picked once a day from the Ideas board, among pairs where both sides trade at least $500K a day. Like every idea, it is a reading of the data, not a forecast.</span></div>
    </section>
 
    <section class="ds" id="d-term"><h2>The terminal</h2><p>Set weights, size and exits in one place. Open fires every leg at once.</p>
@@ -761,10 +798,12 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>The board</b><span>Free for everyone.</span></div>
    </section>
 
-   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with its reasoning, tracked from the moment it goes up, including its worst drawdown. Posting calls isn't live yet.</p>
-    <div class="dlr"><b>A call</b><span>Your long and short, your reasoning, what would invalidate it, a time frame, exit levels if you want them, and if you hold the position yourself.</span></div>
-    <div class="dlr"><b>The record</b><span>Calls can't be edited or removed. Updates are timestamped, and early exits are recorded at the price they closed.</span></div>
-    <div class="dlr"><b>Follow</b><span>Loads that basket into Build. Posting your own calls is coming soon.</span></div>
+   <section class="ds" id="d-calls"><h2>Calls</h2><p>A call is a pair posted with the reasoning behind it, tracked from the minute it goes up. Posting is in early access: $GAPL holders post first, and everyone can read and follow.</p>
+    <div class="dlr"><b>Posting</b><span>Pick a long and a short, write why, and sign the call with your wallet. The signature is free: no gas, no approval. Holders (100,000+ GAPL) can post 2 calls a day, Core holders (1,000,000+ GAPL) 5.</span></div>
+    <div class="dlr"><b>Prices</b><span>The server records Lighter's last price for every leg at the minute the call is posted, so an entry can't be chosen after the fact.</span></div>
+    <div class="dlr"><b>The record</b><span>Calls can't be edited or deleted. The author can close a call: the exit is recorded at Lighter's price at that minute, and early exits count toward the record. The signed message is stored with each call, so anyone can check who posted it.</span></div>
+    <div class="dlr"><b>Result</b><span>Equal weight: the average move of the long legs minus the average move of the short legs, from entry to exit, or to now while the call is open. Funding and trading costs are not included.</span></div>
+    <div class="dlr"><b>Follow</b><span>Following an author is kept in your browser and collects their calls in one tab. Check pair loads a call's basket into the match.</span></div>
    </section>
 
    <section class="ds" id="d-fees"><h2>Fees</h2><p>Gapline charges no fee today. You pay Lighter's own trading fee, and every leg pays or earns funding.</p>
@@ -777,15 +816,18 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Contract</b><span class="mono" id="docCA">Posts at launch</span></div>
     <div class="dlr"><b>Supply</b><span id="docSupply">Set at launch</span></div>
     <div class="dlr"><b>Dev buy</b><span>The launch wallet's opening buy, 14,229,133 GAPL (1.42% of supply), was sent to the dead address on launch day. <a href="https://robin.etherscan.io/tx/0x989ee55b9fef75354da255fbc247b3650bd16206e48052186588996edc877a48" target="_blank" rel="noopener">See the transaction</a>.</span></div>
+    <div class="dlr" data-burnwrap hidden><b>Burned</b><span><span class="mono" data-burn>0</span> GAPL held by the dead address, read live from Robinhood Chain. Burns are transfers to 0x…dEaD, so anyone can check them. <a href="https://robin.etherscan.io/token/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae?a=0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener">See them on the explorer</a>.</span></div>
     <div class="dlr"><b>Where</b><span><a href="https://ponsfamily.com/launchpad/0x23072859b92d12D6Bdd9a205dE6AFf40f89e51ae" target="_blank" rel="noopener">Pons</a>. The contract address is only ever posted here and by @gaplinetrade.</span></div>
    </section>
 
-   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign.</p>
+   <section class="ds" id="d-hold"><h2>Holder perks</h2><p>Your $GAPL balance unlocks extras inside Gapline. The app reads it with balanceOf on Robinhood Chain: nothing to stake, approve or sign. Posting a call asks for one free signature.</p>
     <div class="dlr"><b>Holder</b><span>100,000+ GAPL in the connected wallet.</span></div>
-    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Same perks, Core badge.</span></div>
+    <div class="dlr"><b>Core</b><span>1,000,000+ GAPL. Everything a Holder gets, plus Core Lab and a Core badge.</span></div>
     <div class="dlr"><b>Badge</b><span>Shown next to your wallet in the app.</span></div>
     <div class="dlr"><b>90-day pair check</b><span>Three months of Lighter daily closes and the pair's max drawdown. Everyone else sees 30 days.</span></div>
     <div class="dlr"><b>Share cards</b><span>Turn a pair check into a ready-to-post image. Pair and history only, never account data. New features open to holders first.</span></div>
+    <div class="dlr"><b>Calls</b><span>Early access: holders post first, 2 calls a day, Core holders 5. Reading and following stay open to everyone.</span></div>
+    <div class="dlr"><b>Core Lab</b><span>Core only. A 180-day pair check with drawdown, best and worst days; an exit simulator that tests your target and stop on every day of the last six months; and a correlation map of the most traded markets in any deck.</span></div>
     <div class="dlr"><b>Free for all</b><span>Trading, Ideas and Markets.</span></div>
     <p class="note" style="margin-top:20px">Every figure on this page comes with its source.</p>
    </section>
@@ -1530,6 +1572,10 @@ const CONFIG={
   // holder perks: tiers read from the connected wallet's $GAPL balance (whole tokens)
   holder:{holder:100000, core:1000000},
   pons:'https://ponsfamily.com/launchpad/',
+  dead:'0x000000000000000000000000000000000000dEaD',   // burn address: the live burn counter reads its $GAPL balance
+  site:'https://gapline.trade',
+  // Calls early access. worker.js enforces the same rules (CALLS_RULES).
+  calls:{minTier:1, perDay:{1:2,2:5}, why:240},
   // Robinhood Chain (wallet side)
   chainId:4663, chainHex:'0x1237', chainName:'Robinhood Chain',
   rpc:'https://rpc.mainnet.chain.robinhood.com', explorer:'https://robinhoodchain.blockscout.com',
@@ -1604,7 +1650,7 @@ function renderTape(){const t=byVol().slice(0,20).map(o=>`<span><b>${esc(o.s)}</
 /* ====== router ====== */
 const ROUTES=['home','build','ideas','calls','markets','portfolio','positions','docs'];
 const RENDER={};let CUR='';
-function route(){let h=(location.hash||'#home').slice(1);let sub=null;if(h.startsWith('d-')){sub=h;h='docs'}if(!ROUTES.includes(h))h='home';
+function route(){let h=(location.hash||'#home').slice(1);let sub=null,pr=null;if(h.startsWith('d-')){sub=h;h='docs'}if(h.startsWith('pair/')){pr=parsePair(h.slice(5));h='build';if(pr)setBasket(pr.L,pr.S);else toast('That pair is not on the board');history.replaceState(null,'','#build');document.title='Gapline'}if(!ROUTES.includes(h))h='home';
   $$('.route').forEach(r=>r.classList.toggle('on',r.dataset.route===h));
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===h));
   document.body.classList.toggle('docs',h==='docs');
@@ -1612,16 +1658,35 @@ function route(){let h=(location.hash||'#home').slice(1);let sub=null;if(h.start
   if(RENDER[h])RENDER[h]();
   CUR=h;
   if(sub){const el=document.getElementById(sub);if(el)setTimeout(()=>el.scrollIntoView({behavior:RM?'auto':'smooth'}),40)}else window.scrollTo(0,0);
+  if(pr)setTimeout(openMatch,300);
   if(h==='build')setTimeout(maybeTour,500);
 }
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{closeModal();route()});
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+/* pair links: #pair/NVDA-AMD in the app, gapline.trade/p/NVDA-AMD to share (the worker adds a preview and forwards here) */
+function parsePair(str){try{str=decodeURIComponent(str)}catch(e){}const m=String(str).toUpperCase().match(/^([A-Z0-9,+]+)-([A-Z0-9,+]+)$/);if(!m)return null;const side=x=>[...new Set(x.split(/[,+]/).filter(s=>M[s]))].slice(0,4);const L=side(m[1]),S=side(m[2]).filter(s=>!L.includes(s));return L.length&&S.length?{L,S}:null}
+const pairPath=(L,S)=>L.join(',')+'-'+S.join(',');
+const pairLink=(L,S)=>CONFIG.site+'/p/'+pairPath(L,S);
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied')}catch(e){toast(t)}}
 
 /* ====== HOME ====== */
-const HERO={L:['SPCX'],S:['OPENAI'],n:32};
+const HERO={L:['SPCX'],S:['OPENAI'],n:32,potd:null,user:false};
+/* pair of the day: picked once a day from the Ideas board, among pairs where both sides trade $500K+ a day */
+const utcDay=()=>new Date().toISOString().slice(0,10);
+function pairOfDay(){const day=utcDay(),sv=store.get('gl_potd',null),ok=a=>a&&a.length&&a.every(s=>M[s]);
+  if(sv&&sv.day===day&&ok(sv.L)&&ok(sv.S))return sv;
+  const liquid=i=>i.L.concat(i.S).every(s=>M[s].v>=5e5);
+  const pool=IDEAS.filter(i=>i.type==='price'&&liquid(i)).concat(IDEAS.filter(i=>i.type==='carry'&&liquid(i)));
+  const list=pool.length?pool:IDEAS.filter(i=>i.type!=='eyes');if(!list.length)return null;
+  const pick=list[Math.floor(Date.now()/864e5)%Math.min(list.length,5)];const r={day,L:pick.L,S:pick.S,type:pick.type};
+  if(LIVE)store.set('gl_potd',r);return r}
+function syncHero(){const p=pairOfDay();if(!p)return;HERO.potd=p;if(!HERO.user){HERO.L=[...p.L];HERO.S=[...p.S]}}
 function heroPick(){
   $('#heroPick').innerHTML=`${chips(HERO.L,'l')}<span class="vs">against</span>${chips(HERO.S,'s')}<button class="sw" id="hSw" aria-label="Swap sides"><svg><use href="#i-swap"/></svg></button><button class="btn sig" id="hGo">Start trading →</button>`;
-  $('#hSw').onclick=()=>{[HERO.L,HERO.S]=[HERO.S,HERO.L];renderHome(true)};
+  $('#hSw').onclick=()=>{[HERO.L,HERO.S]=[HERO.S,HERO.L];HERO.user=true;renderHome(true)};
+  const pd=HERO.potd,same=pd&&HERO.L.join()===pd.L.join()&&HERO.S.join()===pd.S.join(),flip=pd&&HERO.L.join()===pd.S.join()&&HERO.S.join()===pd.L.join();
+  $('#potdTag').innerHTML=pd&&(same||flip)?`<span class="potd"><i></i>${same?'Pair of the day':'Pair of the day, flipped'} · ${fmtDay(new Date())}</span><button class="potdl" id="potdCopy">Copy link</button>`:'';
+  if($('#potdCopy'))$('#potdCopy').onclick=()=>copyText(pairLink(HERO.L,HERO.S),'Pair link copied');
   $('#hGo').onclick=()=>{setBasket(HERO.L,HERO.S);go('build');setTimeout(openMatch,350)};
 }
 let heroAnim=0;
@@ -1707,6 +1772,13 @@ function fieldDraw(){
 }
 
 /* ideas engine (shared by home + ideas page) */
+/* ====== live burn counter: the $GAPL held by the dead address, read from Robinhood Chain ====== */
+const BURN={v:null};
+async function burnRead(){if(!CONFIG.contract||!CONFIG.dead)return;try{const data='0x70a08231'+CONFIG.dead.slice(2).toLowerCase().padStart(64,'0');
+  const j=await (await fetch(CONFIG.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:CONFIG.contract,data},'latest']})})).json();
+  if(!j||!j.result||j.result==='0x')return;BURN.v=Number(BigInt(j.result)/10n**12n)/1e6;renderBurn()}catch(e){}}
+function renderBurn(){if(BURN.v==null)return;const t=Math.round(BURN.v).toLocaleString('en-US');$$('[data-burn]').forEach(e=>e.textContent=t);$$('[data-burnwrap]').forEach(e=>e.hidden=false)}
+
 let IDEAS=[];
 function buildIdeas(){
   const out=[];const btc=M.BTC;
@@ -1746,8 +1818,9 @@ function homeIdeas(){
 }
 function homeCall(){
   const p=pairSeries(FD.L,FD.S,31)||[1,1];
-  $('#homeCall').innerHTML=`<div class="who"><span class="av"></span><div><b>Call it</b><small>Example of a published call</small></div></div><p>${$('#fdThesis').textContent}. The rest are priced as if they will catch up.</p><div class="row">${chips(FD.L,'l')}${chips(FD.S,'s')}</div><div class="mini"><svg class="cv" id="callSvg"></svg></div><div class="two"><div><small>Worst</small><div class="neg">${pc(dd(p).w)}</div></div><div><small>30 days</small><div class="${last(p)>=1?'pos':'neg'}">${pc(last(p)-1)}</div></div></div><div class="acts"><button class="btn ghost" data-need="connect">Call it</button><button class="btn sig" id="callTrade">Trade it</button></div>`;
+  $('#homeCall').innerHTML=`<div class="who"><span class="av"></span><div><b>Call it</b><small>Example of a published call</small></div></div><p>${$('#fdThesis').textContent}. The rest are priced as if they will catch up.</p><div class="row">${chips(FD.L,'l')}${chips(FD.S,'s')}</div><div class="mini"><svg class="cv" id="callSvg"></svg></div><div class="two"><div><small>Worst</small><div class="neg">${pc(dd(p).w)}</div></div><div><small>30 days</small><div class="${last(p)>=1?'pos':'neg'}">${pc(last(p)-1)}</div></div></div><div class="acts"><button class="btn ghost" id="callIt">Call it</button><button class="btn sig" id="callTrade">Trade it</button></div>`;
   spark($('#callSvg'),p,'#ff9a3c',true);
+  $('#callIt').onclick=()=>openCallComposer(FD.L,FD.S);
   $('#callTrade').onclick=()=>{setBasket(FD.L,FD.S);go('build');setTimeout(openMatch,350)};
 }
 function spark(svg,arr,col,area){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const lo=Math.min(...arr),hi=Math.max(...arr);const pts=arr.map((v,i)=>[i/(arr.length-1)*W,4+(hi-v)/(hi-lo||1)*(H-8)]);const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');const id='g'+Math.random().toString(36).slice(2,7);
@@ -1765,7 +1838,7 @@ function stepper(){
   const tick=()=>{if(k>3)return;dots[k].classList.add('on');cols[k].classList.remove('off');$('#stFill').style.width=(k*33.33)+'%';k++;setTimeout(tick,650)};
   const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){tick();io.disconnect()}},{threshold:.4});io.observe($('#stepper'));
 }
-function renderHome(soft){heroPick();heroChart();if(!soft){fieldDraw();homeIdeas();homeCall();stepper();renderAccount()}else{homeIdeas()}}
+function renderHome(soft){syncHero();heroPick();heroChart();if(!soft){fieldDraw();homeIdeas();homeCall();stepper();renderAccount()}else{homeIdeas()}}
 RENDER.home=()=>renderHome();
 $('#fdCat').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;FD.cat=b.dataset.v;$$('#fdCat button').forEach(x=>x.classList.toggle('on',x===b));fieldDraw();homeCall();stepper()};
 $('#fdMet').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;FD.met=b.dataset.v;$$('#fdMet button').forEach(x=>x.classList.toggle('on',x===b));fieldDraw()};
@@ -1788,7 +1861,7 @@ function closeWay(){$('#wayo').classList.remove('on')}
 $('#wayX').onclick=closeWay;
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))closeWay()});
 $('#connectBtn').onclick=()=>openWay();
-document.addEventListener('click',e=>{const n=e.target.closest('[data-need="connect"]');if(n){e.preventDefault();if(LX.ready&&n.dataset.go){go(n.dataset.go);return}if(LX.ready)toast('Calls switch on soon. Trading is live: build a basket.');else openWay()}});
+document.addEventListener('click',e=>{const n=e.target.closest('[data-need="connect"]');if(n){e.preventDefault();if(LX.ready&&n.dataset.go){go(n.dataset.go);return}if(LX.ready)go('build');else openWay()}});
 
 /* ====== BUILD ====== */
 const B={deck:'Top',idx:{},page:0,L:[],S:[],hist:[],secTf:7,secMode:'price',spk:'move'};
@@ -1935,10 +2008,11 @@ function openMatch(days){days=days===90?90:30;if(!B.L.length||!B.S.length){toast
    <div class="mm"><div class="panel"><div class="lbl">Momentum · does the long side lead</div><div class="bb"><span>This week</span>${bar(w7,mx)}<b class="${w7>=0?'pos':'neg'}">${pc(w7)}</b></div><div class="bb"><span>This month</span>${bar(w30,mx)}<b class="${w30>=0?'pos':'neg'}">${pc(w30)}</b></div>${w90!=null?`<div class="bb"><span>90 days</span>${bar(w90,mx)}<b class="${w90>=0?'pos':'neg'}">${pc(w90)}</b></div>`:''}</div>
    <div class="panel"><div class="lbl">Same game · did the short side hedge</div><div class="bb"><span>Worst day</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(wdL)}</span></span><b class="neg">${pc(wdP)}</b></div><div class="bb"><span>Swings</span><span class="mono" style="font-size:12px">long alone ${(swL*100).toFixed(1)}%</span><b>${(swP*100).toFixed(1)}%</b></div><div class="bb"><span>Correlation</span><span></span><b>${cr.toFixed(2)}</b></div>${days===90?`<div class="bb"><span>Max drawdown</span><span class="mono" style="font-size:12px">long alone <span class="neg">${pc(mddL)}</span></span><b class="neg">${pc(mddP)}</b></div>`:''}</div></div>
    <div class="mch"><svg class="cv" id="mSvg"></svg></div><div class="note">White: the long side alone. Ember: the pair. ${days} days on Lighter daily closes.</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mShare">Share card</button><button class="btn sig" id="mNext">Size it →</button></div>`);
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${w30<0?'<button class="btn ghost" id="mFlip">⇅ Flip sides</button>':''}<button class="btn ghost" id="mLink">Copy link</button><button class="btn ghost" id="mShare">Share card</button><button class="btn ghost" id="mLab">Core Lab</button><button class="btn ghost" id="mCall">Call it</button><button class="btn sig" id="mNext">Size it →</button></div>`);
   const svg=$('#mSvg');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.4" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg);
   if($('#mFlip'))$('#mFlip').onclick=()=>{setBasket(S,L);openMatch(days)};
   $('#mNext').onclick=openTerminal;
+  $('#mLink').onclick=()=>copyText(pairLink(L,S),'Pair link copied');$('#mLab').onclick=()=>openLab();$('#mCall').onclick=()=>openCallComposer(L,S);
   const gate=h=>{const g=$('#mGate');g.innerHTML=h};
   $$('#mDays button').forEach(b=>b.onclick=async()=>{const d=+b.dataset.d;if(d===days)return;if(d===30)return openMatch(30);
     if(!isHolder())return gate(GATE('The 90-day view'));
@@ -1955,7 +2029,7 @@ function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.
   const t=(s,X,Y,f,c,al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(s,X,Y)};
   // logo: split coin
   const lg=(cx,cy,r)=>{const g=[[-130,44],[-52,12],[-12,32],[36,-26],[130,-52]],s=r/100;x.save();x.translate(cx,cy);[[true,'#ff9a3c'],[false,'#4fd1ff']].forEach(([up,col])=>{x.save();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.lineTo(130*s,(up?-140:140)*s);x.lineTo(-130*s,(up?-140:140)*s);x.closePath();x.clip();x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=col;x.fill();x.restore()});x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.save();x.beginPath();x.arc(0,0,r+1,0,7);x.clip();x.beginPath();g.forEach(([a,b],i)=>i?x.lineTo(a*s,b*s):x.moveTo(a*s,b*s));x.strokeStyle='#0a1211';x.lineWidth=13*s;x.lineJoin='round';x.stroke();x.restore();x.restore()};
-  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade',W-50,74,'600 20px '+mono,'#8ea59b','right');
+  lg(70,64,24);t('GAPLINE',106,74,'800 26px '+sans,'#eef5f1');t('gapline.trade/p/'+pairPath(o.L,o.S),W-50,74,'600 20px '+mono,'#8ea59b','right');
   t('LONG',60,160,'700 20px '+mono,'#ff9a3c');t(o.L.join(' + '),60,220,'800 64px '+sans,'#eef5f1');
   x.font='800 64px '+sans;const lw=x.measureText(o.L.join(' + ')).width;t('vs',60+lw+28,212,'600 26px '+mono,'#5f766d');
   const sx=60+lw+80;t('SHORT',sx,160,'700 20px '+mono,'#4fd1ff');t(o.S.join(' + '),sx,220,'800 64px '+sans,'#eef5f1');
@@ -1969,6 +2043,63 @@ function shareCard(o){const W=1200,H=675,cv=document.createElement('canvas');cv.
   const stats=[['This month',pc(o.w30)],...(o.w90!=null?[['90 days',pc(o.w90)]]:[]),['Worst day',pc(o.wdP)],...(o.mddP!=null?[['Max drawdown',pc(o.mddP)]]:[]),['Correlation',o.cr.toFixed(2)]];
   const sw=(W-120)/stats.length;stats.forEach(([k,v],i)=>{t(k.toUpperCase(),60+i*sw,604,'700 15px '+mono,'#5f766d');t(v,60+i*sw,640,'800 30px '+sans,'#eef5f1')});
   return cv.toDataURL('image/png')}
+/* ====== Core Lab: deeper history for $GAPL Core holders (1M+). Same Lighter daily closes, longer windows. ====== */
+const HISTC={};
+async function loadHist(syms,days,tolerant){const now=Date.now();const res=await Promise.allSettled(syms.map(async s=>{if(HISTC[s]&&HISTC[s].length>=Math.min(days,120))return s;const id=MID[s];if(id==null)throw new Error('live data');
+  const c=await (await fetch(`${CONFIG.api}candles?market_id=${id}&resolution=1d&start_timestamp=${now-86400e3*(days+5)}&end_timestamp=${now}&count_back=${days+5}`)).json();
+  const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length<60)throw new Error('history');cl[cl.length-1]=M[s].p;HISTC[s]=cl;return s}));
+  const ok=res.filter(r=>r.status==='fulfilled').map(r=>r.value);if(!tolerant&&ok.length<syms.length)throw res.find(r=>r.status==='rejected').reason;return ok}
+function withHist(syms,fn){const keep={};syms.forEach(s=>{keep[s]=M[s].c;M[s].c=HISTC[s]});try{return fn()}finally{syms.forEach(s=>M[s].c=keep[s])}}
+const LAB={tab:'check',tp:null,sl:null,maxd:30,sec:null};
+const labK=(a,b,c='',d='')=>`<div><small>${a}</small><b class="${c}">${b}</b>${d?`<em>${d}</em>`:''}</div>`;
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+async function openLab(tab){if(tab)LAB.tab=tab;
+  if(HOLD.tier<2){openModal(`<h3 style="margin:0 0 6px">Core Lab</h3><p class="note" style="margin:0 0 12px">Six months of pair history, an exit simulator and a correlation map for any deck. Core Lab is for $GAPL Core holders (${fmtTok(CONFIG.holder.core)}+ GAPL), read straight from the connected wallet.</p>
+    <div class="labt"><div><b>180-day check</b><span>Six months of the pair: drawdown, best and worst days, how often it rose.</span></div><div><b>Exit simulator</b><span>Your target and stop, tested on every day of the last six months.</span></div><div><b>Correlation map</b><span>Which markets in a deck move together, so you can spot a real hedge.</span></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" data-perks>See perks</button><a class="btn sig" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);return}
+  const L=B.L,S=B.S;
+  openModal(`<div class="lab"><div class="labhd"><h3>Core Lab</h3><span class="hbadge sm t2">Core</span></div><div class="seg" id="labTabs">${[['check','180-day check'],['exit','Exit simulator'],['corr','Correlation map']].map(([k,t])=>`<button data-t="${k}" class="${LAB.tab===k?'on':''}">${t}</button>`).join('')}</div><div id="labBody"><p class="note">Loading Lighter history…</p></div></div>`);
+  $$('#labTabs button').forEach(b=>b.onclick=()=>openLab(b.dataset.t));
+  const body=$('#labBody');
+  try{if(LAB.tab==='corr')return await labCorr(body);
+    if(!L.length||!S.length){body.innerHTML='<p class="note">Pick one market for each side first, then open Core Lab from that pair.</p>';return}
+    await loadHist(L.concat(S),185);LAB.tab==='check'?labCheck(body,L,S):labExit(body,L,S)}
+  catch(e){body.innerHTML=`<p class="note">Lighter’s history isn’t reachable right now. Try again in a moment.</p>`}}
+function labSeries(L,S){const legs=L.concat(S);return withHist(legs,()=>{const n=Math.min(...legs.map(s=>M[s].c.length));const N=Math.min(181,n);return {p:pairSeries(L,S,N),la:legSeries(L,N),sa:legSeries(S,N),N}})}
+function labHead(L,S){return `<div class="vd" style="margin:12px 0 2px">${chips(L,'l')}<span class="note">vs</span>${chips(S,'s')}</div>`}
+function labCheck(body,L,S){const {p,la,sa,N}=labSeries(L,S);const pr=sret(p);const up=pr.filter(x=>x>0).length/(pr.length||1);const vol=sd(pr)*Math.sqrt(365);const md=dd(p);const cr=corr(sret(la),sret(sa));
+  body.innerHTML=`${labHead(L,S)}<p class="note" style="margin:0 0 10px">${N-1} days of Lighter daily closes. A record of what happened, not a forecast.</p>
+   <div class="labk">${labK(`${N-1} days`,pc(last(p)-1),last(p)>=1?'pos':'neg')}${labK('Max drawdown',pc(md.w),'neg')}${labK('Worst day',pc(Math.min(...pr)),'neg')}${labK('Best day',pc(Math.max(...pr)),'pos')}${labK('Up days',Math.round(up*100)+'%')}${labK('Yearly swing',(vol*100).toFixed(0)+'%')}${labK('Correlation',cr.toFixed(2))}</div>
+   <div class="mch"><svg class="cv" id="labSvg"></svg></div><div class="note">Ember: the pair. White: the long side alone. Red band: the deepest drawdown.</div>`;
+  const svg=$('#labSvg'),n=p.length;let pk=0;for(let i=0;i<=md.wi;i++)if(p[i]>p[pk])pk=i;
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const all=p.concat(la);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>8+(hi-v)/(hi-lo||1)*(H-16);const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.innerHTML=`<rect x="${X(pk).toFixed(1)}" y="0" width="${Math.max(2,X(md.wi)-X(pk)).toFixed(1)}" height="${H}" fill="rgba(255,107,129,.12)"/><path d="${path(la)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4"/><path d="${path(p)}" fill="none" stroke="#ff9a3c" stroke-width="2.2" style="filter:drop-shadow(0 0 6px #ff9a3c)"/>`};draw();new ResizeObserver(draw).observe(svg)}
+// open the basket at every daily close, walk forward until the target or the stop is hit, or the window runs out
+function simExits(p,tp,sl,maxd){const r={t:0,s:0,o:0,dt:[],ds:[],out:[]};for(let i=0;i<p.length-1;i++){let done=false;
+  for(let j=i+1;j<p.length&&j-i<=maxd;j++){const x=p[j]/p[i]-1;if(x>=tp){r.t++;r.dt.push(j-i);r.out.push(x);done=true;break}if(x<=-sl){r.s++;r.ds.push(j-i);r.out.push(x);done=true;break}}
+  if(!done&&i+maxd<=p.length-1){r.o++;r.out.push(p[i+maxd]/p[i]-1)}}r.n=r.t+r.s+r.o;return r}
+function labExit(body,L,S){const {p}=labSeries(L,S);if(LAB.tp==null){LAB.tp=T.tp;LAB.sl=T.sl}
+  body.innerHTML=`${labHead(L,S)}<p class="note" style="margin:0 0 12px">Had this basket been opened at the close of every day in the last ${p.length-1} days with this target and stop, which would it have hit first? Daily closes only, so moves inside a day are not counted.</p>
+   <div class="labin"><label>Target %<input id="lbTp" type="number" min="1" max="200" step="0.5" value="${LAB.tp}"></label><label>Stop %<input id="lbSl" type="number" min="1" max="90" step="0.5" value="${LAB.sl}"></label><label>Give up after (days)<input id="lbMd" type="number" min="3" max="90" step="1" value="${LAB.maxd}"></label></div><div id="labRes"></div>`;
+  const run=()=>{const r=simExits(p,LAB.tp/100,LAB.sl/100,LAB.maxd);const pct=x=>r.n?x/r.n*100:0;
+    $('#labRes').innerHTML=r.n?`<div class="labbar"><i style="width:${pct(r.t)}%;background:var(--up)"></i><i style="width:${pct(r.s)}%;background:var(--neg)"></i><i style="width:${pct(r.o)}%;background:var(--dim)"></i></div>
+     <div class="labk">${labK('Target first',`${r.t} of ${r.n}`,'pos',med(r.dt)!=null?`median ${med(r.dt)} days`:'')}${labK('Stop first',`${r.s} of ${r.n}`,'neg',med(r.ds)!=null?`median ${med(r.ds)} days`:'')}${labK(`Neither in ${LAB.maxd} days`,`${r.o} of ${r.n}`)}${labK('Average result',pc(mean(r.out)),mean(r.out)>=0?'pos':'neg')}</div>`:'<p class="note">Not enough history for this window.</p>'};
+  const rd=()=>{const tp=+$('#lbTp').value,sl=+$('#lbSl').value,md=Math.round(+$('#lbMd').value);if(tp>0&&sl>0&&md>=3&&md<=90){LAB.tp=tp;LAB.sl=sl;LAB.maxd=md;run()}};['#lbTp','#lbSl','#lbMd'].forEach(id=>$(id).oninput=rd);run()}
+async function labCorr(body){const decks=['Top',...SECS];if(!LAB.sec)LAB.sec=B.L[0]&&M[B.L[0]]?M[B.L[0]].sec:'Stocks';
+  const sel=`<div class="labin"><label>Deck<select id="lbSec">${decks.map(s=>`<option value="${s}" ${s===LAB.sec?'selected':''}>${SECN[s]||s}</option>`).join('')}</select></label></div>`;
+  const pickDeck=()=>{$('#lbSec').onchange=e=>{LAB.sec=e.target.value;labCorr(body)}};
+  const list=deckList(LAB.sec).slice(0,10).map(o=>o.s);
+  if(list.length<3){body.innerHTML=sel+'<p class="note">This deck has fewer than three markets.</p>';pickDeck();return}
+  body.innerHTML=sel+`<p class="note">Loading 90 days for ${list.length} markets…</p>`;pickDeck();
+  const syms=await loadHist(list,95,true);if(syms.length<3){body.innerHTML=sel+'<p class="note">Lighter’s history isn’t reachable right now. Try again in a moment.</p>';pickDeck();return}
+  const R={};syms.forEach(s=>{const c=HISTC[s].slice(-91);R[s]=c.slice(1).map((v,i)=>v/c[i]-1)});
+  const col=v=>{const a=Math.min(1,Math.abs(v));return v>=0?`rgba(255,154,60,${(.1+a*.8).toFixed(2)})`:`rgba(79,209,255,${(.1+a*.8).toFixed(2)})`};
+  const lab2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2).replace(/^0/,'');
+  let g=`<div class="corr" style="grid-template-columns:64px repeat(${syms.length},minmax(0,1fr))"><span></span>${syms.map(s=>`<span class="cx">${esc(s)}</span>`).join('')}`;
+  syms.forEach(a=>{g+=`<span class="cy">${esc(a)}</span>`;syms.forEach(b=>{if(a===b){g+='<span class="cc self"></span>';return}const v=corr(R[a],R[b]);g+=`<button class="cc" data-a="${a}" data-b="${b}" style="background:${col(v)}" title="Long ${a} / short ${b}: ${v.toFixed(2)}">${lab2(v)}</button>`})});
+  g+='</div>';
+  body.innerHTML=sel+`<p class="note" style="margin:8px 0 12px">How the ${syms.length} most traded markets in this deck moved together over 90 days of daily closes. Orange: they move together, so one can hedge the other. Blue: they move apart. Tap a square to check that pair, with the row market long.</p>${g}`;pickDeck();
+  $$('.corr .cc[data-a]').forEach(b=>b.onclick=()=>{setBasket([b.dataset.a],[b.dataset.b]);openMatch()})}
 const T={mode:'eq',amt:1000,tp:15,sl:8,w:{}};
 function weights(){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));
   if(T.mode==='eq'){legs.forEach(([s,k])=>T.w[s]=100/(k==='l'?B.L.length:B.S.length))}
@@ -2009,8 +2140,8 @@ function ideaCard(i,k){const nm={price:'PRICE',carry:'CARRY',eyes:'EYES ON'}[i.t
   <div class="pr">${coin(i.L[0])}<span class="pos">${esc(i.L[0])}</span><span class="vs">VS</span>${coin(i.S[0])}<span class="dn">${esc(i.S[0])}</span></div>
   <div class="tx"><p>${i.why}</p><p><b class="rk">RISK</b>${esc(i.risk)}</p></div>
   <div class="ks"><span>Worst day <b>${pc(i.wd)}</b></span><span>Same game <b>${i.c.toFixed(2)}</b></span><span>7D <b>${pc(i.r7)}</b></span><span>Funding ${fund>=0?'pays':'costs'} <b>${Math.abs(fund*100).toFixed(1)}%</b></span></div>
-  <div class="bt"><button class="btn sig sm" data-b="${IDEAS.indexOf(i)}">BUILD IT →</button><button class="btn ghost sm" data-c="${IDEAS.indexOf(i)}">CHART</button><button class="btn ghost sm" data-need="connect">CALL OUT</button></div></article>`}
-function bindIdeas(root){root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.b];setBasket(i.L,i.S);go('build');setTimeout(openMatch,350)});root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.c];openChart(i.L,i.S)})}
+  <div class="bt"><button class="btn sig sm" data-b="${IDEAS.indexOf(i)}">BUILD IT →</button><button class="btn ghost sm" data-c="${IDEAS.indexOf(i)}">CHART</button><button class="btn ghost sm" data-call="${IDEAS.indexOf(i)}">CALL OUT</button></div></article>`}
+function bindIdeas(root){root.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.b];setBasket(i.L,i.S);go('build');setTimeout(openMatch,350)});root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.c];openChart(i.L,i.S)});root.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{const i=IDEAS[+b.dataset.call];openCallComposer(i.L,i.S)})}
 RENDER.ideas=()=>{
   const btc=M.BTC;const secs=SECS.map(s=>({s,a:mean(LIST.filter(o=>o.sec===s).map(o=>ret(o,7)))})).sort((a,b)=>b.a-a.a);
   const top=IDEAS.find(i=>i.type==='eyes')||IDEAS[0];
@@ -2105,7 +2236,7 @@ async function live(){try{
   (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
   try{const f=await (await fetch(CONFIG.api+'funding-rates',{cache:'no-store'})).json();(f.funding_rates||[]).forEach(x=>{if(x.exchange==='lighter'&&M[x.symbol])M[x.symbol].f=+(x.rate*1095*100).toFixed(1)})}catch(e){}
   if(!LIVE){LIVE=true;const now=Date.now();const syms=Object.keys(ids);for(let i=0;i<syms.length;i+=6){await Promise.all(syms.slice(i,i+6).map(async s=>{try{const c=await (await fetch(`${CONFIG.api}candles?market_id=${ids[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`)).json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8)M[s].c=cl.slice(-62)}catch(e){}}))}SNAP=new Date()}
-  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}
+  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}if(CUR==='home')renderHome(true);
   return true}catch(e){return false}}
 
 
@@ -2202,16 +2333,18 @@ function renderHolder(){const b=$('#holderBadge');if(b){b.hidden=!HOLD.tier;b.cl
   const c=$('#holderCard');if(c)c.innerHTML=holderCardHTML()}
 function holderCardHTML(){const H=CONFIG.holder;
   if(HOLD.tier)return `<div class="hcard on"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>$GAPL ${tierName(HOLD.tier)}</b><span class="mono">${fmtTok(HOLD.bal)} GAPL · perks unlocked</span></div><button class="btn ghost sm" data-perks>Perks</button></div>`;
-  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards and a holder badge.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
+  const msg=!LX.addr?`Hold ${fmtTok(H.holder)}+ $GAPL to unlock the 90-day pair check, share cards, early access to Calls and a holder badge. ${fmtTok(H.core)}+ adds Core Lab.`:HOLD.bal==null?'Could not read your $GAPL balance right now.':`This wallet holds ${fmtTok(HOLD.bal)} GAPL. ${fmtTok(H.holder)}+ unlocks holder perks.`;
   return `<div class="hcard"><svg width="26" height="26"><use href="#i-logo"/></svg><div><b>Holder perks</b><span>${esc(msg)}</span></div><button class="btn ghost sm" data-perks>See perks</button></div>`}
 function openPerks(){const H=CONFIG.holder,t=HOLD.tier;
   const row=(ok,name,desc)=>`<div class="perk ${ok?'on':''}"><span class="pkx">${ok?'✓':'○'}</span><div><b>${name}</b><span>${desc}</span></div></div>`;
-  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign.</p>
+  openModal(`<h3 style="margin:0 0 4px">$GAPL holder perks</h3><p class="note" style="margin:0 0 14px">Read straight from your wallet with balanceOf on Robinhood Chain. Nothing to stake, nothing to approve, nothing to sign. Posting a call asks for one free signature.</p>
    <div class="acrow"><span class="note">${LX.addr?short(LX.addr):'No wallet connected'}</span><b class="mono">${HOLD.bal==null?'—':fmtTok(HOLD.bal)+' GAPL'}</b></div>
-   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core badge</span></div></div>
+   <div class="tiers"><div class="${t===1?'on':''}"><b>Holder</b><span>${fmtTok(H.holder)}+ GAPL</span></div><div class="${t===2?'on':''}"><b>Core</b><span>${fmtTok(H.core)}+ GAPL · Core Lab</span></div></div>
    ${row(t>0,'Holder badge','Shown next to your wallet in the app.')}
    ${row(t>0,'90-day pair check','Three months of Lighter daily closes plus the pair’s max drawdown. Everyone else sees 30 days.')}
    ${row(t>0,'Share cards · early access','Turn any pair check into a ready-to-post image. New features like this open to holders first.')}
+   ${row(t>0,'Calls · early access','Post pairs with your reasoning while posting is open to holders first. Holders post 2 a day, Core 5.')}
+   ${row(t>=2,'Core Lab · Core only','180-day pair check, an exit simulator and a correlation map for any deck.')}
    <p class="note" style="margin:14px 0 0">Trading, Ideas and Markets stay free for everyone.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${LX.addr?'<button class="btn ghost" id="pkRe">Check again</button>':'<button class="btn sig" id="pkConn">Connect wallet</button>'}<a class="btn ${t?'ghost':'sig'}" href="${ponsUrl()}" target="_blank" rel="noopener">Get $GAPL on Pons ↗</a></div>`);
   if($('#pkRe'))$('#pkRe').onclick=async()=>{$('#pkRe').textContent='Checking…';await refreshHolder();openPerks()};
@@ -2321,6 +2454,74 @@ async function livePositionsHTML(){const d=await loadAccount();if(!d)return '<p 
 function bindLive(root){const log=(t,b)=>{const e=root.querySelector('#posLog');if(e){e.textContent=t;e.className='aclog'+(b?' bad':'')}};
   const run=async(syms)=>{try{log('Closing '+syms.join(', '));const r=await closeMarkets(syms);const bad=r.filter(x=>!x.ok);log(bad.length?bad.map(x=>x.s+': '+x.err).join(' · '):'Close orders sent',bad.length>0);setTimeout(()=>RENDER[CUR]&&RENDER[CUR](),2500)}catch(e){log(e.message,1)}};
   root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>run([b.dataset.close]));root.querySelectorAll('[data-closeb]').forEach(b=>b.onclick=()=>run(b.dataset.closeb.split(',')))}
+/* ====== CALLS: a pair posted with the reasoning behind it, tracked from the minute it goes up ======
+   Early access: $GAPL holders post first, everyone can read. The author's wallet signs each call (a free
+   message signature, no gas, no approval) and the server records Lighter's prices at that minute.
+   Calls can be closed by their author. They are never edited or deleted. The server is worker.js. */
+const CRULE=CONFIG.calls;
+const CL={list:null,err:null,at:0,f:'all',sort:'new',follow:store.get('gl_follow',[]),busy:false};
+async function loadCalls(force){if(!force&&CL.list&&Date.now()-CL.at<15000)return;
+  try{const r=await fetch('/api/calls',{cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(!r.ok){CL.err=j.error||'down';CL.list=CL.list||[];return}CL.list=j.calls||[];CL.err=null;CL.at=Date.now()}
+  catch(e){CL.err='down';CL.list=CL.list||[]}}
+// result of a call: average long return minus average short return, entry to exit (or entry to now while open)
+function callRes(c){const closed=!!c.closed_t;const side=arr=>{const r=arr.map(s=>{const a=c.entry&&c.entry[s],b=closed?(c.exit&&c.exit[s]):(M[s]&&M[s].p);return a>0&&b>0?b/a-1:null}).filter(v=>v!=null);return r.length?mean(r):null};
+  const l=side(c.long),s=side(c.short);return l==null||s==null?null:l-s}
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
+function callCard(c){const r=callRes(c);const a=c.author.toLowerCase();const mine=LX.addr&&a===LX.addr.toLowerCase();const fol=CL.follow.includes(a);
+  return `<article class="ccard"><div class="chd"><span class="av" style="background:hsl(${hash(a)%360} 55% 45%)"></span><div class="who"><b class="mono">${short(c.author)}</b>${c.tier?`<span class="hbadge sm t${c.tier}">${tierName(c.tier)}</span>`:''}<small>${ago(c.t)}${c.closed_t?' · closed '+ago(c.closed_t):''}</small></div><div class="res"><small>${c.closed_t?'Final':'Since posted'}</small><b class="${r==null?'':r>=0?'pos':'neg'}">${r==null?'—':pc(r)}</b></div></div>
+   <div class="row">${chips(c.long,'l')}${chips(c.short,'s')}</div><p class="why">${esc(c.why)}</p>
+   <div class="cf"><span class="note mono">${c.closed_t?'Closed':'Open'} · entry ${c.long.concat(c.short).map(s=>`${esc(s)} ${c.entry&&c.entry[s]?fp(c.entry[s]):'—'}`).join(' · ')}</span>
+   <div class="bt">${mine?'':`<button class="btn ghost sm" data-fol="${esc(a)}">${fol?'Following':'Follow'}</button>`}<button class="btn ghost sm" data-pair="${esc(c.id)}">Check pair</button>${mine&&!c.closed_t?`<button class="btn ghost sm" data-close="${esc(c.id)}">Close call</button>`:''}</div></div></article>`}
+function callsLeft(){const box=$('#clLeft');if(!box)return;const per=CRULE.perDay;
+  let msg,btn;
+  if(!LX.addr){msg=`Connect a wallet to post a call. Early access: $GAPL holders (${fmtTok(CONFIG.holder.holder)}+ GAPL) post first. Everyone can read and follow.`;btn='<button class="btn sig" style="width:100%" id="clNew">✎ NEW CALL</button>'}
+  else if(HOLD.tier<CRULE.minTier){msg=`Early access: posting is open to $GAPL holders first (${fmtTok(CONFIG.holder.holder)}+ GAPL). This wallet holds ${HOLD.bal==null?'—':fmtTok(HOLD.bal)} GAPL. Reading and following stay open to everyone.`;btn='<button class="btn sig" style="width:100%" id="clNew">See holder perks</button>'}
+  else{msg=`As a $GAPL ${tierName(HOLD.tier)} you can post ${per[HOLD.tier]} calls a day. Your wallet signs each one, free and with no gas.`;btn='<button class="btn sig" style="width:100%" id="clNew">✎ NEW CALL</button>'}
+  box.innerHTML=`<p class="note" style="margin:0 0 10px;color:var(--ink2)">${msg}</p>${btn}`;
+  $('#clNew').onclick=()=>{if(!LX.addr)return openWay();if(HOLD.tier<CRULE.minTier)return openPerks();openCallComposer()}}
+function topCallers(){const since=Date.now()-30*864e5,by={};(CL.list||[]).filter(c=>c.t>=since).forEach(c=>{const r=callRes(c);if(r==null)return;const a=c.author.toLowerCase();const o=by[a]||(by[a]={a,tier:c.tier,n:0,s:0});o.n++;o.s+=r;o.tier=Math.max(o.tier||0,c.tier||0)});
+  return Object.values(by).map(o=>({...o,avg:o.s/o.n})).sort((x,y)=>y.avg-x.avg).slice(0,5)}
+RENDER.calls=async()=>{callsLeft();
+  const list=$('#clList'),side=$('#clTop');
+  const draw=()=>{if(CUR!=='calls')return;
+    $$('#clF button').forEach(b=>b.classList.toggle('on',b.dataset.f===CL.f));$$('#clS button').forEach(b=>b.classList.toggle('on',b.dataset.s===CL.sort));
+    if(CL.list==null){list.innerHTML='<div class="panel empty"><b>Loading calls…</b></div>';return}
+    if(CL.err==='calls_off'){list.innerHTML=`<div class="panel empty"><b>Calls are switching on</b>Posting opens to $GAPL holders first. A call is a pair posted with the reasoning behind it, tracked from the minute it is published until it closes, with the full record public.<br><br><a class="btn ghost sm" href="#ideas">SEE TODAY'S IDEAS</a></div>`;side.innerHTML='';return}
+    if(CL.err){list.innerHTML=`<div class="panel empty"><b>Calls aren’t reachable right now</b>Try again in a moment.<br><br><button class="btn ghost sm" id="clRetry">Retry</button></div>`;$('#clRetry').onclick=async()=>{await loadCalls(true);draw()};return}
+    let xs=CL.list.slice();if(CL.f==='open')xs=xs.filter(c=>!c.closed_t);if(CL.f==='following')xs=xs.filter(c=>CL.follow.includes(c.author.toLowerCase()));
+    if(CL.sort==='top')xs.sort((a,b)=>(callRes(b)??-9)-(callRes(a)??-9));
+    list.innerHTML=xs.length?xs.map(callCard).join(''):`<div class="panel empty"><b>${CL.f==='following'?'Nobody followed yet':CL.f==='open'?'No open calls':'No calls yet'}</b>${CL.f==='following'?'Follow an author and their calls collect here. Follows are kept in this browser.':'A call is a pair posted with the reasoning behind it. Its result is tracked from the minute it is published until it closes, and the full record stays public.'}<br><br><a class="btn ghost sm" href="#ideas">SEE TODAY'S IDEAS</a></div>`;
+    const tc=topCallers();side.innerHTML=`<div class="lbl" style="color:var(--ink)">Top callers, 30 days</div>${tc.length?tc.map((o,i)=>`<div class="tcr"><span class="mono">${i+1}</span><span class="av" style="background:hsl(${hash(o.a)%360} 55% 45%)"></span><b class="mono">${short(o.a)}</b>${o.tier?`<span class="hbadge sm t${o.tier}">${tierName(o.tier)}</span>`:''}<span class="note">${o.n} call${o.n>1?'s':''}</span><b class="${o.avg>=0?'pos':'neg'}">${pc(o.avg)}</b></div>`).join(''):'<p class="note" style="color:var(--ink2)">No calls in the last 30 days yet.</p>'}<p class="note">Average result per call. Early exits still count toward the record.</p>`;
+    list.querySelectorAll('[data-fol]').forEach(b=>b.onclick=()=>{const a=b.dataset.fol;CL.follow=CL.follow.includes(a)?CL.follow.filter(x=>x!==a):CL.follow.concat(a);store.set('gl_follow',CL.follow);draw()});
+    list.querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const c=CL.list.find(x=>x.id===b.dataset.pair);const L=c.long.filter(s=>M[s]),S=c.short.filter(s=>M[s]);if(!L.length||!S.length)return toast('That pair is not on the board right now');setBasket(L,S);openMatch()});
+    list.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeCall(b.dataset.close))};
+  draw();await loadCalls();draw()};
+$('#clF').onclick=e=>{const b=e.target.closest('button');if(!b)return;CL.f=b.dataset.f;RENDER.calls()};
+$('#clS').onclick=e=>{const b=e.target.closest('button');if(!b)return;CL.sort=b.dataset.s;RENDER.calls()};
+async function postSigned(path,msg){const sig=await personalSign(msg);const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({msg,sig})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||'The server said no');return j}
+function openCallComposer(L,S){
+  if(!LX.addr){closeModal();openWay();return}
+  if(HOLD.tier<CRULE.minTier){openModal(`<h3 style="margin:0 0 6px">Post a call</h3><p class="note">${GATE('Posting calls during early access')}</p>`);return}
+  L=L&&L.length?L:B.L;S=S&&S.length?S:B.S;
+  if(!L.length||!S.length){closeModal();toast('Pick one market for each side first');go('build');return}
+  openModal(`<h3 style="margin:0 0 4px">Post a call</h3><p class="note" style="margin:0 0 12px">Your wallet signs the call: free, no gas, no approval. Gapline records Lighter’s prices at that minute and tracks the pair from there. A call can be closed, never edited or deleted.</p>
+   <div class="vd">${chips(L,'l')}<span class="note">vs</span>${chips(S,'s')}</div>
+   <label class="lbl" style="display:block;margin:16px 0 6px">Why this pair</label><textarea id="cwWhy" class="cw" maxlength="${CRULE.why}" rows="4" placeholder="What makes the long side stronger than the short side?"></textarea>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><span class="note" id="cwMsg"></span><span class="note mono" id="cwCnt">0 / ${CRULE.why}</span></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sig" id="cwGo">Sign and post</button><button class="btn ghost" id="cwX">Cancel</button></div>`);
+  const ta=$('#cwWhy');ta.oninput=()=>{$('#cwCnt').textContent=ta.value.length+' / '+CRULE.why};$('#cwX').onclick=closeModal;ta.focus();
+  $('#cwGo').onclick=async()=>{const why=ta.value.replace(/\s+/g,' ').trim();const m=$('#cwMsg');if(why.length<12){m.textContent='Write at least one sentence.';return}
+    const btn=$('#cwGo');btn.disabled=true;btn.textContent='Check your wallet…';m.textContent='';
+    const msg=`Gapline call\nLong: ${L.join(',')}\nShort: ${S.join(',')}\nWhy: ${why}\nWallet: ${LX.addr.toLowerCase()}\nTime: ${Date.now()}`;
+    try{await postSigned('/api/calls',msg);closeModal();toast('Call posted. It is tracked from now.');CL.f='all';CL.sort='new';await loadCalls(true);if(CUR==='calls')RENDER.calls();else go('calls')}
+    catch(e){btn.disabled=false;btn.textContent='Sign and post';m.textContent=/reject|denied|cancel/i.test(e.message||'')?'Signature cancelled.':e.message}}}
+async function closeCall(id){const c=(CL.list||[]).find(x=>x.id===id);if(!c||!LX.addr)return;
+  openModal(`<h3 style="margin:0 0 6px">Close this call?</h3><p class="note">Gapline records Lighter’s prices now as the exit. The call and its final result stay public. This can’t be undone.</p><div class="vd" style="margin-top:10px">${chips(c.long,'l')}<span class="note">vs</span>${chips(c.short,'s')}</div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn sig" id="ccGo">Sign and close</button><button class="btn ghost" id="ccX">Keep it open</button></div><div class="note" id="ccMsg" style="margin-top:8px"></div>`);
+  $('#ccX').onclick=closeModal;
+  $('#ccGo').onclick=async()=>{const b=$('#ccGo');b.disabled=true;b.textContent='Check your wallet…';
+    try{await postSigned('/api/calls/close',`Gapline close\nCall: ${id}\nWallet: ${LX.addr.toLowerCase()}\nTime: ${Date.now()}`);closeModal();toast('Call closed. The record stays public.');await loadCalls(true);RENDER.calls()}
+    catch(e){b.disabled=false;b.textContent='Sign and close';$('#ccMsg').textContent=/reject|denied|cancel/i.test(e.message||'')?'Signature cancelled.':e.message}}}
 /* ====== init ====== */
 function init(){
   $('#caText').textContent=CONFIG.contract||'Contract posts at launch';
@@ -2329,6 +2530,7 @@ function init(){
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(CUR==='home'){heroChart();fieldDraw()}if(CUR==='build')ridge()},150)});
   live().then(ok=>{if(ok)setInterval(live,20000)});
   autoReconnect();renderHolder();
+  burnRead();setInterval(burnRead,60000);
   $('#holderBadge').onclick=openPerks;
   document.addEventListener('click',e=>{const b=e.target.closest('[data-perks]');if(b){e.preventDefault();openPerks()}});
   setInterval(()=>{if(LX.ready&&(CUR==='positions'||CUR==='portfolio')&&!LX.busy&&!$('#mdl').classList.contains('on'))RENDER[CUR]()},15000);
