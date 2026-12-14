@@ -65,7 +65,7 @@ async function connect(kind) {
       until(have, 300000, 'Sign in timed out').then((w) => wrap(w, kind)).then(ok, (e) => { if (pending) fail(e.message); });
     } else {
       push({ lastConnected: null });
-      S.api.connectWallet({ walletList: ['wallet_connect', 'robinhood_wallet', 'rainbow', 'okx_wallet', 'zerion', 'uniswap'], walletChainType: 'ethereum-only' });
+      S.api.connectWallet({ walletList: ['robinhood_wallet', 'rainbow', 'okx_wallet', 'zerion', 'uniswap', 'wallet_connect'], walletChainType: 'ethereum-only' });
       until(() => S.lastConnected && external(S.lastConnected.address), 300000, 'Wallet connection timed out').then((w) => wrap(w, kind)).then(ok, (e) => { if (pending) fail(e.message); });
     }
   });

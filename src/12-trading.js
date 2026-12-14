@@ -55,7 +55,7 @@ async function approveIntegrator(){const I=CONFIG.integrator;if(!I.account)retur
   if(I.takerFee>0||I.makerFee>0){const b=await scall('_getApproveIntegratorTransaction',LX.acct,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);say('Sign the Gapline fee approval in your wallet');sig=await personalSign(b.body)}
   const t=await scall('_signApproveIntegrator',LX.acct,sig,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);await lsend(45,t.txInfo);store.set(keyId()+'_int',{a:I.account,t:I.takerFee,m:I.makerFee})}
 /* status line */
-function say(t,bad){LX.log=[{t,bad,at:Date.now()}];const e=document.querySelector('#acLog');if(e){e.textContent=t;e.className='aclog'+(bad?' bad':'')}}
+function say(t,bad){LX.log=[{t,bad,at:Date.now()}];document.querySelectorAll('#acLog').forEach(e=>{e.textContent=t;e.className='aclog'+(bad?' bad':'')})}
 /* Email/Google and WalletConnect go through Privy. Its script is large, so it loads only when someone picks one of them
    (or comes back with one), and it hands back a standard wallet provider that the rest of this file uses as is. */
 let PRV=null;
@@ -149,6 +149,7 @@ function renderAccount(msg){if(msg)say(msg);const html=FUNDMODE&&LX.acct!==null?
   if(stepOf()===1&&LX.wname==='privy-social')rpc('eth_getBalance',[LX.addr,'latest']).then(v=>$$('#acEth').forEach(e=>e.textContent=(Number(BigInt(v))/1e18).toLocaleString('en-US',{maximumFractionDigits:5}))).catch(()=>{});wayStep(stepOf())}
 function fundMoreHTML(){return `<h3>Deposit USDG</h3><div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div><label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25"></label><button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><button class="btn ghost sm" data-act="back" style="width:100%;margin-top:8px">Back</button><p class="aclog" id="acLog"></p>`}
 function bindAccount(root){root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w));
+  root.querySelectorAll('[data-w="social"],[data-w="wc"]').forEach(b=>b.onpointerenter=b.onfocus=()=>privy().catch(()=>{}));
   root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,root,b))}
 async function act(a,root,btn){if(LX.busy&&a!=='back')return;
   if(a==='disc'){const n=LX.wname;store.set('gl_wallet',null);LX.addr=null;LX.prov=null;LX.wname='';if(isPrivy(n))privy().then(P=>P.disconnect(n.slice(6))).catch(()=>{});await refreshState();return}

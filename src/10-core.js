@@ -296,7 +296,9 @@ function wayBg(){const svg=$('#wayBg');const layers=[['#0f1c19',.55,.9],['#0c171
   svg.innerHTML=h;
   $('#wayPl').innerHTML=[[50,51,'Fund','USDG → Lighter','from Robinhood Chain'],[63.3,39,'Enable','One signature','a key that trades; withdrawals go only to you'],[80,28,'Trade','Your first basket','']].map(([x,y,a,b,c],i)=>`<div class="pl" style="left:${x}%;top:${y}%;animation-delay:${.3+i*.2}s"><b>${a}</b>${b}${c?'<br><span style="font-size:11px">'+c+'</span>':''}</div>`).join('');
 }
-function openWay(){const w=$('#wayo');if(!w._b){wayBg();w._b=1}FUNDMODE=false;renderAccount();w.classList.add('on')}
+function openWay(){const w=$('#wayo');if(!w._b){wayBg();w._b=1}FUNDMODE=false;renderAccount();w.classList.add('on');
+  // no browser wallet on this device (most phones): start loading Email/Google and WalletConnect right away
+  if(!LX.addr&&!PROVS.length&&!window.ethereum)privy().catch(()=>{})}
 function closeWay(){$('#wayo').classList.remove('on')}
 $('#wayX').onclick=closeWay;
 document.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))closeWay()});
