@@ -1,0 +1,14 @@
+{
+  "name": "gapline-privy",
+  "private": true,
+  "description": "Builds scripts/privy.bundle.js (Privy login + WalletConnect bridge). Run: npm install && node ../scripts/build-privy.mjs",
+  "dependencies": {
+    "@privy-io/react-auth": "3.53.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "buffer": "^6.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -27,7 +27,10 @@ const CONFIG={
   feeSide:0.0005, lighterFee:0,
   // official signer from lighter-go v1.0.14 (web-wasm/main.wasm), checked against the hash in its main.manifest.json
   signerUrl:'https://cdn.jsdelivr.net/gh/elliottech/lighter-go@v1.0.14/web-wasm/main.wasm',
-  signerSha256:'f6bdb169a0ae767f08bb6a2973ef419f602c8561900515d76314c9754756859e'
+  signerSha256:'f6bdb169a0ae767f08bb6a2973ef419f602c8561900515d76314c9754756859e',
+  // Email/Google sign-in and WalletConnect, through Privy (privy/entry.jsx). The script is fetched only when someone
+  // picks one of them, from this repo's dist folder on jsDelivr, and the browser checks it against sri before running it.
+  privy:{appId:'cmxn4pl5c03dp0hk34f8bojkz', src:'__PRIVY_SRC__', sri:'__PRIVY_SRI__'}
 };
 
 /* ====== data ====== */

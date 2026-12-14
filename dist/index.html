@@ -724,7 +724,7 @@ body.docs .bar .dl{display:flex}
    </section>
 
    <section class="ds" id="d-in"><h2>Getting in</h2><p>Connect a Robinhood Chain wallet and follow three steps. Your wallet is never prompted unless you click something first.</p>
-    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or Bitget Wallet, on Robinhood Chain.</div><div><b>Email or social</b>Coming soon: an embedded wallet made for you at sign in.</div><div><b>WalletConnect</b>Coming soon, for mobile wallets.</div></div></div>
+    <div class="ex"><div class="three"><div><b>Your wallet</b>MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or Bitget Wallet, on Robinhood Chain.</div><div><b>Email or Google</b>Sign in and a self-custodial wallet is made for you by Privy. Add USDG and a little ETH for gas on Robinhood Chain, then trade.</div><div><b>WalletConnect</b>Scan a QR code with a mobile wallet such as Robinhood Wallet, Rainbow or OKX.</div></div></div>
     <div class="dlr"><b>Fund</b><span>Deposit USDG from your Robinhood Chain wallet straight into Lighter on Robinhood Chain. No bridge. Your first deposit opens your Lighter account; the minimum is 1 USDG.</span></div>
     <div class="dlr"><b>Enable</b><span>One signature sets up a trading key. It opens and closes trades, and any withdrawal goes back to your own wallet.</span></div>
     <div class="dlr"><b>Trade</b><span>Choose a long and a short, then open your first basket.</span></div>
@@ -1590,7 +1590,10 @@ const CONFIG={
   feeSide:0.0005, lighterFee:0,
   // official signer from lighter-go v1.0.14 (web-wasm/main.wasm), checked against the hash in its main.manifest.json
   signerUrl:'https://cdn.jsdelivr.net/gh/elliottech/lighter-go@v1.0.14/web-wasm/main.wasm',
-  signerSha256:'f6bdb169a0ae767f08bb6a2973ef419f602c8561900515d76314c9754756859e'
+  signerSha256:'f6bdb169a0ae767f08bb6a2973ef419f602c8561900515d76314c9754756859e',
+  // Email/Google sign-in and WalletConnect, through Privy (privy/entry.jsx). The script is fetched only when someone
+  // picks one of them, from this repo's dist folder on jsDelivr, and the browser checks it against sri before running it.
+  privy:{appId:'cmxn4pl5c03dp0hk34f8bojkz', src:'https://cdn.jsdelivr.net/gh/gapline-trade/gapline@main/dist/privy-e8baf2067c.js', sri:'sha384-MhdMZvv6ZctQbkyitdqh5h2wViI3PXXV+AqzP68ilhavH0LH/R2k1p01Lo+L7qZl'}
 };
 
 /* ====== data ====== */
@@ -2297,9 +2300,21 @@ async function approveIntegrator(){const I=CONFIG.integrator;if(!I.account)retur
   const t=await scall('_signApproveIntegrator',LX.acct,sig,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);await lsend(45,t.txInfo);store.set(keyId()+'_int',{a:I.account,t:I.takerFee,m:I.makerFee})}
 /* status line */
 function say(t,bad){LX.log=[{t,bad,at:Date.now()}];const e=document.querySelector('#acLog');if(e){e.textContent=t;e.className='aclog'+(bad?' bad':'')}}
+/* Email/Google and WalletConnect go through Privy. Its script is large, so it loads only when someone picks one of them
+   (or comes back with one), and it hands back a standard wallet provider that the rest of this file uses as is. */
+let PRV=null;
+function privy(){if(PRV)return PRV;PRV=new Promise((res,rej)=>{if(window.GaplinePrivy)return res(window.GaplinePrivy);const P=CONFIG.privy;if(!P||!P.appId||/^__/.test(P.src))return rej(new Error('Email and WalletConnect sign-in are not set up on this site yet'));
+  window.GAPLINE_PRIVY_APP_ID=P.appId;const s=document.createElement('script');s.src=P.src;if(P.sri&&!/^__/.test(P.sri))s.integrity=P.sri;s.crossOrigin='anonymous';s.async=true;
+  s.onload=()=>window.GaplinePrivy?res(window.GaplinePrivy):rej(new Error('Sign-in did not start. Refresh and try again.'));s.onerror=()=>rej(new Error('Could not load sign-in. Check your connection and try again.'));document.head.appendChild(s)});
+  PRV.catch(()=>{PRV=null});return PRV}
+const isPrivy=n=>/^privy-/.test(n||'');
+async function connectPrivy(kind){if(LX.busy)return;LX.busy=true;say(kind==='social'?'Opening sign in…':'Opening WalletConnect…');
+  try{const P=await privy();const r=await P.connect(kind);LX.prov=r.provider;LX.wname='privy-'+kind;LX.addr=r.address;await ensureChain()}catch(e){LX.busy=false;say((e&&e.message)||'Cancelled',1);return}
+  LX.busy=false;store.set('gl_wallet',{name:LX.wname,addr:LX.addr});bindProviderEvents();await refreshState()}
 /* state machine */
 async function connect(name){
-  const p=pickProvider(name);if(!p){toast('No browser wallet found. Open this site in a browser with MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet or Bitget Wallet.');return}
+  if(name==='social'||name==='wc')return connectPrivy(name);
+  const p=pickProvider(name);if(!p){toast('No browser wallet found here. Use Email or Google, or WalletConnect with a mobile wallet.');return}
   LX.prov=p;LX.wname=name;try{const acc=await rpc('eth_requestAccounts');LX.addr=acc[0];await ensureChain()}catch(e){say(e.message||'Wallet request cancelled',1);return}
   store.set('gl_wallet',{name,addr:LX.addr});bindProviderEvents();await refreshState();
 }
@@ -2311,7 +2326,9 @@ async function refreshState(){
   try{LX.acct=await findAccount();if(LX.acct!==null){await loadAccount();if(await restoreKey().catch(()=>false))LX.ready=true}say('')}catch(e){say('Could not reach Lighter right now ('+(e.message||e)+'). Reopen this panel to retry.',1)}
   renderAccount();updateConnectBtn();refreshHolder();if(RENDER[CUR]&&(CUR==='positions'||CUR==='portfolio'))RENDER[CUR]();
 }
-async function autoReconnect(){const w=store.get('gl_wallet',null);if(!w)return;const p=pickProvider(w.name);if(!p)return;LX.prov=p;LX.wname=w.name;
+async function autoReconnect(){const w=store.get('gl_wallet',null);if(!w)return;
+  if(isPrivy(w.name)){try{const P=await privy();const r=await P.restore(w.name.slice(6),w.addr);if(!r||LX.addr)return;LX.prov=r.provider;LX.wname=w.name;LX.addr=r.address;bindProviderEvents();await refreshState()}catch(e){}return}
+  const p=pickProvider(w.name);if(!p)return;LX.prov=p;LX.wname=w.name;
   try{const acc=await rpc('eth_accounts');if(acc&&acc[0]&&acc[0].toLowerCase()===w.addr.toLowerCase()){LX.addr=acc[0];bindProviderEvents();await refreshState()}}catch(e){}}
 function updateConnectBtn(){const b=$('#connectBtn');b.innerHTML=LX.addr?`<span class="dot ${LX.ready?'on':''}"></span>${short(LX.addr)}`:'Connect'}
 function stepOf(){return !LX.addr?0:LX.acct===null?1:!LX.ready?2:3}
@@ -2355,9 +2372,10 @@ function accountHTML(){const st=stepOf();
   const log=`<p class="aclog${LX.log[0]&&LX.log[0].bad?' bad':''}" id="acLog" aria-live="polite">${esc((LX.log[0]&&LX.log[0].t)||'')}</p>`;
   if(st===0)return `<h3>Start trading</h3><p class="sub">Your funds sit in your own Lighter account on Robinhood Chain.</p>${steps}
    <div class="wg"><button class="wbtn" data-w="metamask"><span class="wi" style="background:#f6851b">M</span>MetaMask</button><button class="wbtn" data-w="rabby"><span class="wi" style="background:#7d6bff">R</span>Rabby</button><button class="wbtn" data-w="coinbase"><span class="wi" style="background:#1652f0">C</span>Coinbase Wallet</button><button class="wbtn" data-w="robinhood"><span class="wi" style="background:#1e7a4c">H</span>Robinhood Wallet</button><button class="wbtn" data-w="bitget"><span class="wi" style="background:#1da2b4">B</span>Bitget Wallet</button><button class="wbtn" data-w="any"><span class="wi" style="background:#2a4741">+</span>Other wallet</button></div>
-   <div class="or">coming soon</div><div class="wg"><button class="wbtn" disabled style="opacity:.5;justify-content:center">Email or Google</button><button class="wbtn" disabled style="opacity:.5;justify-content:center">WalletConnect</button></div>${log}`;
+   <div class="or">no browser wallet?</div><div class="wg"><button class="wbtn" data-w="social"><span class="wi" style="background:#ff9a3c;color:#0a1211">@</span>Email or Google</button><button class="wbtn" data-w="wc"><span class="wi" style="background:#3b99fc">W</span>WalletConnect</button></div>${log}`;
   const head=`<div class="acwho"><span class="dot ${LX.ready?'on':''}"></span><b>${short(LX.addr)}</b><span class="note">${LX.acct!==null?'Lighter account #'+LX.acct:'No Lighter account yet'}</span><button class="lnk" data-act="disc" style="margin-left:auto;padding:4px 8px">Disconnect</button></div>${steps}`;
   if(st===1)return `<h3>Fund</h3>${head}<p class="sub">Deposit USDG from this wallet. Your first deposit opens your Lighter account. Minimum 1 USDG; each leg of a basket needs at least $10, so start with $25 or more.</p>
+   ${LX.wname==='privy-social'?`<div class="acrow"><span class="note">Your wallet</span><button class="lnk mono" data-act="copyaddr" style="padding:2px 6px">${short(LX.addr)} · copy</button></div><p class="note" style="margin:0 0 8px">This wallet was made for you when you signed in. Send USDG and a little ETH for gas to this address on Robinhood Chain, then deposit.</p><div class="acrow"><span class="note">ETH for gas</span><b class="mono" id="acEth">…</b></div>`:''}
    <div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div>
    <label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25" inputmode="decimal"></label>
    <button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><p class="note" style="margin:8px 0 0">Two wallet confirmations: allow USDG, then deposit. Gas is paid in ETH on Robinhood Chain.</p>${log}`;
@@ -2371,12 +2389,14 @@ function accountHTML(){const st=stepOf();
    <button class="lnk" data-act="forget" style="margin:10px auto 0;display:block">Forget the trading key on this device</button>${log}`}
 let FUNDMODE=false;
 function renderAccount(msg){if(msg)say(msg);const html=FUNDMODE&&LX.acct!==null?fundMoreHTML():accountHTML();['#wayLogin','#loginCard'].forEach(s=>{const e=$(s);if(e){e.innerHTML=html;bindAccount(e)}});
-  if(stepOf()===1||FUNDMODE)usdgBalance().then(b=>$$('#acBal').forEach(e=>e.textContent=b.toLocaleString('en-US',{maximumFractionDigits:2}))).catch(()=>{});wayStep(stepOf())}
+  if(stepOf()===1||FUNDMODE)usdgBalance().then(b=>$$('#acBal').forEach(e=>e.textContent=b.toLocaleString('en-US',{maximumFractionDigits:2}))).catch(()=>{});
+  if(stepOf()===1&&LX.wname==='privy-social')rpc('eth_getBalance',[LX.addr,'latest']).then(v=>$$('#acEth').forEach(e=>e.textContent=(Number(BigInt(v))/1e18).toLocaleString('en-US',{maximumFractionDigits:5}))).catch(()=>{});wayStep(stepOf())}
 function fundMoreHTML(){return `<h3>Deposit USDG</h3><div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div><label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25"></label><button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><button class="btn ghost sm" data-act="back" style="width:100%;margin-top:8px">Back</button><p class="aclog" id="acLog"></p>`}
 function bindAccount(root){root.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>connect(b.dataset.w));
   root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,root,b))}
 async function act(a,root,btn){if(LX.busy&&a!=='back')return;
-  if(a==='disc'){store.set('gl_wallet',null);LX.addr=null;LX.prov=null;await refreshState();return}
+  if(a==='disc'){const n=LX.wname;store.set('gl_wallet',null);LX.addr=null;LX.prov=null;LX.wname='';if(isPrivy(n))privy().then(P=>P.disconnect(n.slice(6))).catch(()=>{});await refreshState();return}
+  if(a==='copyaddr'){try{await navigator.clipboard.writeText(LX.addr);toast('Address copied')}catch(e){toast(LX.addr)}return}
   if(a==='forget'){store.set(keyId(),null);await refreshState();say('Trading key removed from this device. Press Enable to make a new one.');return}
   if(a==='fund'){FUNDMODE=true;renderAccount();return}if(a==='back'){FUNDMODE=false;renderAccount();return}
   if(a==='wd'){openWithdraw();return}

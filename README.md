@@ -31,7 +31,7 @@ Also: pair links (`/p/NVDA-AMD` opens that pair's match), a pair of the day on t
 
 ## How trading works
 
-1. **Connect** a wallet (MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or any browser wallet). Gapline switches it to Robinhood Chain (chain ID 4663).
+1. **Connect** a wallet (MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or any browser wallet), scan a QR code with a mobile wallet through WalletConnect, or sign in with email or Google to get a self-custodial wallet made by [Privy](https://privy.io). Gapline switches it to Robinhood Chain (chain ID 4663).
 2. **Fund** your own Lighter account by depositing USDG on Robinhood Chain into the Lighter contract. Your margin stays in your Lighter account.
 3. **Enable** trading with one wallet signature. This registers a Lighter API key (slot 222) that signs orders from this browser. Withdrawals signed with it can only go back to your own wallet address.
 4. **Trade.** Each leg of a basket is sent to Lighter as a market order (IOC, up to 1% slippage). Closing sends reduce-only orders for every leg.
@@ -40,6 +40,7 @@ Also: pair links (`/p/NVDA-AMD` opens that pair's match), a pair of the day on t
 
 - **Non-custodial.** Funds sit in your own Lighter account. Gapline never holds them.
 - **Official signer.** Orders are signed by the official Lighter signer (`lighter-go` v1.0.14, WebAssembly build). The page downloads it from jsDelivr and checks its SHA-256 against a pinned hash before using it.
+- **Privy loads only on request.** Email/Google sign-in and WalletConnect come from Privy's SDK, built into `dist/privy-<hash>.js`. The page fetches it only when someone picks one of those options, from this repo on jsDelivr, and the browser checks it against a pinned SHA-384 (subresource integrity) before running it.
 - **Your key stays in your browser.** The trading key is kept in this browser's local storage and is never sent anywhere. "Forget key" in the account panel removes it.
 - **One official site.** The only official Gapline site is **gapline.trade** and the only official account is **@gaplinetrade**. A fork can change any of this code, so never sign the "Register Lighter Account" message on another domain.
 
@@ -57,11 +58,14 @@ npm run build
 
 Then open `dist/index.html` in a browser.
 
+`scripts/privy.bundle.js` is prebuilt. To rebuild it (for example to upgrade Privy): `cd privy && npm install && cd .. && node scripts/build-privy.mjs`, then `npm run build`.
+
 ## Deploy to Cloudflare Workers
 
 1. Run `npm run build`.
-2. In Cloudflare, open **Workers & Pages**, create or open a Worker, and choose **Edit code**.
-3. Replace everything in the editor with the contents of `dist/worker.js` and click **Deploy**.
+2. Upload the new `dist/privy-<hash>.js` to this GitHub repo first. The page loads it from `cdn.jsdelivr.net/gh/gapline-trade/gapline@main/dist/`.
+3. In Cloudflare, open **Workers & Pages**, create or open a Worker, and choose **Edit code**.
+4. Replace everything in the editor with the contents of `dist/worker.js` and click **Deploy**.
 
 The Worker serves the page, pair links (`/p/LONG-SHORT`, with their own preview text) and the Calls API (`/api/calls`). No secrets are needed.
 
@@ -87,6 +91,7 @@ All settings are at the top of [`src/10-core.js`](src/10-core.js) in `CONFIG`:
 | `integrator` | Optional partner fee through Lighter's integrator program. `account: 0` turns it off. |
 | `slippage` | How far past the best price a market order may fill. |
 | `signerUrl`, `signerSha256` | Where the Lighter signer comes from and the hash it must match. |
+| `privy` | Privy App ID for Email/Google sign-in and WalletConnect. `src` and `sri` are filled in by the build. In the Privy dashboard, list your domain under Allowed Origins. |
 
 ## Project layout
 
@@ -103,7 +108,8 @@ src/            the page, split into parts that are joined in name order
   12-trading.js   wallet, Lighter account, signing, orders, holder perks
   12b-calls.js    Calls: feed, posting, closing
   13-init.js      start-up
-scripts/        build script and Worker template (pair links, Calls API)
+scripts/        build scripts, Worker template (pair links, Calls API), prebuilt Privy bundle
+privy/          source of the Privy bridge (entry.jsx) and its package.json
 dist/           built files (index.html, worker.js)
 brand/          logo
 ```
