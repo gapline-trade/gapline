@@ -236,27 +236,34 @@ async function labCorr(body){const decks=['Top',...SECS];if(!LAB.sec)LAB.sec=B.L
   g+='</div>';
   body.innerHTML=sel+`<p class="note" style="margin:8px 0 12px">How the ${syms.length} most traded markets in this deck moved together over 90 days of daily closes. Orange: they move together, so one can hedge the other. Blue: they move apart. Tap a square to check that pair, with the row market long.</p>${g}`;pickDeck();
   $$('.corr .cc[data-a]').forEach(b=>b.onclick=()=>{setBasket([b.dataset.a],[b.dataset.b]);openMatch()})}
-const T={mode:'eq',amt:1000,tp:15,sl:8,w:{}};
+const T={mode:'eq',amt:1000,tp:15,sl:8,w:{},lev:store.get('gl_lev',2),cap:null,low:null,per:null};
 function weights(){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));
   if(T.mode==='eq'){legs.forEach(([s,k])=>T.w[s]=100/(k==='l'?B.L.length:B.S.length))}
   if(T.mode==='rp'){[B.L,B.S].forEach(arr=>{const inv=arr.map(s=>1/(sd(rets(M[s],30))||1));const t=inv.reduce((a,b)=>a+b,0);arr.forEach((s,i)=>T.w[s]=inv[i]/t*100)})}}
-function openTerminal(){T.w={};weights();const legs=(arr,k)=>arr.map(s=>`<div class="lg">${chip(s,k)}<input type="number" min="0" max="100" step="1" inputmode="decimal" data-w="${esc(s)}" value="${Math.round(T.w[s])}" aria-label="${esc(s)} weight"><span class="note">%</span></div>`).join('');
+function openTerminal(){T.w={};weights();T.cap=null;T.per=null;const legs=(arr,k)=>arr.map(s=>`<div class="lg">${chip(s,k)}<input type="number" min="0" max="100" step="1" inputmode="decimal" data-w="${esc(s)}" value="${Math.round(T.w[s])}" aria-label="${esc(s)} weight"><span class="note">%</span></div>`).join('');
   openModal(`<div class="vd"><b style="font-size:18px">Basket</b><div class="seg" id="tMode"><button data-v="eq" class="${T.mode==='eq'?'on':''}">Equal</button><button data-v="rp" class="${T.mode==='rp'?'on':''}">Balanced risk</button></div></div>
    <div class="mm"><div class="panel"><div class="lbl pos">Long</div>${legs(B.L,'l')}</div><div class="panel"><div class="lbl dn">Short</div>${legs(B.S,'s')}</div></div>
    <div class="lbl" style="margin-top:14px">Long over short, 30 days, with your exits</div><div class="mch"><svg class="cv" id="tSvg"></svg></div>
-   <div class="tg2"><label>Amount, USDG<input class="num" id="tAmt" type="number" min="10" step="10" value="${T.amt}"></label><label>Target %<input class="num" id="tTp" type="number" min="0" step="1" value="${T.tp}"></label><label>Stop %<input class="num" id="tSl" type="number" min="0" step="1" value="${T.sl}"></label></div>
+   <div class="levb"><div class="levh"><span class="lbl" style="margin:0">Leverage</span><b class="mono" id="tLevV">${T.lev}x</b></div><input type="range" id="tLev" min="1" max="${T.cap||Math.max(T.lev,2)}" step="1" value="${T.lev}" ${T.cap?'':'disabled'} aria-label="Leverage"><div class="note" id="tLevS">Reading Lighter's limits…</div></div>
+   <div class="tg2"><label>Size, USDG<input class="num" id="tAmt" type="number" min="10" step="10" value="${T.amt}"></label><label>Target %<input class="num" id="tTp" type="number" min="0" step="1" value="${T.tp}"></label><label>Stop %<input class="num" id="tSl" type="number" min="0" step="1" value="${T.sl}"></label></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px"><div class="note" id="tCost"></div><div style="display:flex;gap:8px"><button class="btn ghost" id="tTrack">Track it</button><button class="btn sig" id="tOpen">Open basket</button></div></div>`);
   const upd=()=>{T.amt=Math.max(10,+$('#tAmt').value||10);T.tp=+$('#tTp').value||0;T.sl=+$('#tSl').value||0;$$('#mbox [data-w]').forEach(i=>T.w[i.dataset.w]=+i.value||0);
     const wl=B.L.map(s=>T.w[s]/100),ws=B.S.map(s=>T.w[s]/100);const p=pairSeries(B.L,B.S,31,wl,ws);const n=p.length;const svg=$('#tSvg');const W=svg.clientWidth,H=svg.clientHeight;
     const e=last(p);const tpv=e*(1+T.tp/100),slv=e*(1-T.sl/100);const all=p.concat(T.tp?[tpv]:[],T.sl?[slv]:[]);const lo=Math.min(...all),hi=Math.max(...all);const X=i=>i/(n-1)*W,Y=v=>10+(hi-v)/(hi-lo||1)*(H-20);
     if(W){svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=(T.tp?`<line x1="0" x2="${W}" y1="${Y(tpv)}" y2="${Y(tpv)}" stroke="var(--up)" stroke-dasharray="4 4"/><text x="${W-4}" y="${Y(tpv)+14}" fill="var(--up)" font-size="10.5" text-anchor="end" font-family="Azeret Mono,monospace">Target +${T.tp}%</text>`:'')+(T.sl?`<line x1="0" x2="${W}" y1="${Y(slv)}" y2="${Y(slv)}" stroke="var(--neg)" stroke-dasharray="4 4"/><text x="${W-4}" y="${Y(slv)-5}" fill="var(--neg)" font-size="10.5" text-anchor="end" font-family="Azeret Mono,monospace">Stop −${T.sl}%</text>`:'')+`<path d="${p.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="#ff9a3c" stroke-width="2.2"/>`}
-    const I=CONFIG.integrator;const fee=T.amt*((I.account?I.takerFee:0)/1e6+CONFIG.lighterFee);$('#tCost').innerHTML=(fee>0?`Fees to open <b class="mono">$${fee.toFixed(2)}</b> · round trip <b class="mono">$${(fee*2).toFixed(2)}</b>`:`No trading fee on a Standard Lighter account`)+` · $${T.amt.toLocaleString()} across ${B.L.length+B.S.length} legs · market orders, ${CONFIG.slippage*100}% max slippage`+(LX.ready?'':' · connect to open')};
+    const lv=$('#tLev');if(lv&&!lv.disabled){T.lev=+lv.value||1;store.set('gl_lev',T.lev)}$('#tLevV').textContent=T.lev+'x';
+    if(T.cap){const legs=B.L.map(s=>[s,'l']).concat(B.S.map(s=>[s,'s']));const two=B.L.length&&B.S.length;const tl=B.L.reduce((a,s)=>a+(T.w[s]||0),0)||1,ts=B.S.reduce((a,s)=>a+(T.w[s]||0),0)||1;
+      const mmf=legs.reduce((a,[s,k])=>a+((T.w[s]||0)/(k==='l'?tl:ts))*(two?.5:1)*((T.per[s]&&T.per[s].mmf)||0),0);const room=(two?2:1)*(1/T.lev-mmf);
+      $('#tLevS').innerHTML=`Margin about <b class="mono">${usd(T.amt/T.lev)}</b> · the pair would have to move about <b class="mono">${room>=1?'100%+':Math.max(0,Math.round(room*100))+'%'}</b> against you to use it up · up to ${T.cap}x here (${esc(T.low)})`}
+    const I=CONFIG.integrator;const fee=T.amt*((I.account?I.takerFee:0)/1e6+CONFIG.lighterFee);$('#tCost').innerHTML=(fee>0?`Fees to open <b class="mono">$${fee.toFixed(2)}</b> · round trip <b class="mono">$${(fee*2).toFixed(2)}</b>`:`No trading fee on a Standard Lighter account`)+` · $${T.amt.toLocaleString()} across ${B.L.length+B.S.length} legs at ${T.lev}x · market orders, ${CONFIG.slippage*100}% max slippage`+(LX.ready?'':' · connect to open')};
   upd();$('#mbox').addEventListener('input',upd);
+  const legsNow=B.L.concat(B.S).join(',');basketLev(B.L.concat(B.S)).then(r=>{if(!$('#tLev')||B.L.concat(B.S).join(',')!==legsNow||!r.cap)return;T.cap=r.cap;T.low=r.low;T.per=r.per;T.lev=Math.min(Math.max(1,T.lev),r.cap);
+    const lv=$('#tLev');lv.max=r.cap;lv.value=T.lev;lv.disabled=false;upd()}).catch(()=>{const e=$('#tLevS');if(e)e.textContent='Could not read Lighter’s leverage limits right now. Reopen to try again.'});
   $('#tMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.mode=b.dataset.v;openTerminal()};
   $('#tTrack').onclick=()=>{track();closeModal();go('positions');toast('Tracked from now. You can watch it on Positions.')};
   $('#tOpen').onclick=async()=>{if(!LX.ready){closeModal();openWay();return}const btn=$('#tOpen');btn.disabled=true;const msg=t=>{$('#tCost').textContent=t};
     const norm=(arr,side)=>{const tot=arr.reduce((a,s)=>a+(T.w[s]||0),0)||1;return arr.map(s=>({s,side,w:(T.w[s]||0)/tot}))};
-    try{msg('Preparing orders');const r=await tradeOpen(norm(B.L,'l').concat(norm(B.S,'s')),T.amt,msg);closeModal();go('positions');toast('Basket open on Lighter')}catch(e){msg(e.message);btn.disabled=false}};
+    try{msg('Preparing orders');if(!T.cap)throw new Error('Leverage limits are still loading. Try again in a moment.');const r=await tradeOpen(norm(B.L,'l').concat(norm(B.S,'s')),T.amt,msg,T.lev);closeModal();go('positions');toast('Basket open on Lighter')}catch(e){msg(e.message);btn.disabled=false}};
 }
 function track(){const a=store.get('lb_tracked',[]);a.unshift({id:Date.now(),L:B.L,S:B.S,w:{...T.w},amt:T.amt,tp:T.tp,sl:T.sl,at:new Date().toISOString(),e:Object.fromEntries(B.L.concat(B.S).map(s=>[s,M[s].p]))});store.set('lb_tracked',a.slice(0,30))}
 function trackedHTML(){const a=store.get('lb_tracked',[]);if(!a.length)return '<p class="note">Nothing tracked yet. Build a basket and press Track it.</p>';
@@ -367,11 +374,21 @@ function endTour(){$('#tour').classList.remove('on');store.set('lb_tour',1)}
 $('#howBtn').onclick=startTour;
 
 /* ====== live refresh when the host allows it ====== */
+/* Daily closes come market by market. A market only takes the live price into its series once its own fresh history has
+   loaded, so a slow or rate-limited fetch never mixes the bundled snapshot with today's price. Misses are retried on
+   the next refresh, a few at a time. */
+const FRESH={};let LIVEIDS={};
+async function freshHist(syms){const now=Date.now();let got=0;
+  for(let i=0;i<syms.length;i+=4){await Promise.all(syms.slice(i,i+4).map(async s=>{try{const r=await fetch(`${CONFIG.api}candles?market_id=${LIVEIDS[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`,{cache:'no-store'});if(!r.ok)return;const c=await r.json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8){if(M[s].p>0)cl[cl.length-1]=M[s].p;M[s].c=cl.slice(-62);FRESH[s]=true;got++}}catch(e){}}));if(i+4<syms.length)await sleep(180)}
+  return got}
 async function live(){try{
   const r=await fetch(CONFIG.api+'orderBookDetails',{cache:'no-store'});if(!r.ok)return false;const j=await r.json();const ids={};
-  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
+  (j.order_book_details||[]).forEach(x=>{const o=M[x.symbol];if(!o||x.market_type!=='perp')return;ids[x.symbol]=x.market_id;MID[x.symbol]=x.market_id;const p=+x.last_trade_price;if(p>0){o.p=p;if(FRESH[x.symbol])o.c[o.c.length-1]=p}o.c24=+x.daily_price_change;o.v=+x.daily_quote_token_volume;o.oi=+x.open_interest_usd});
+  LIVEIDS=ids;
   try{const f=await (await fetch(CONFIG.api+'funding-rates',{cache:'no-store'})).json();(f.funding_rates||[]).forEach(x=>{if(x.exchange==='lighter'&&M[x.symbol])M[x.symbol].f=+(x.rate*1095*100).toFixed(1)})}catch(e){}
-  if(!LIVE){LIVE=true;const now=Date.now();const syms=Object.keys(ids);for(let i=0;i<syms.length;i+=6){await Promise.all(syms.slice(i,i+6).map(async s=>{try{const c=await (await fetch(`${CONFIG.api}candles?market_id=${ids[s]}&resolution=1d&start_timestamp=${now-86400e3*64}&end_timestamp=${now}&count_back=64`)).json();const cl=(c.c||[]).map(k=>+k.c).filter(v=>v>0);if(cl.length>8)M[s].c=cl.slice(-62)}catch(e){}}))}SNAP=new Date()}
-  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='build'){renderSectors();renderSpikes()}if(CUR==='home')renderHome(true);
+  let changed=!LIVE;if(!LIVE){LIVE=true;await freshHist(Object.keys(ids));SNAP=new Date()}
+  else{const miss=Object.keys(ids).filter(s=>!FRESH[s]).slice(0,8);if(miss.length&&await freshHist(miss))changed=true}
+  renderTape();buildIdeas();if(CUR==='markets'||CUR==='ideas')RENDER[CUR]();if(CUR==='home')renderHome(true);
+  if(CUR==='build'){renderSectors();renderSpikes();const f=$('#front');if(changed&&!(f&&(f.classList.contains('fly')||f.style.transform)))renderDeck()}
   return true}catch(e){return false}}
 

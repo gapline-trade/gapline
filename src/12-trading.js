@@ -3,7 +3,7 @@
    Flow: connect wallet -> find Lighter RH account (first USDG deposit creates it) -> register a trading key
    generated in this browser (one wallet signature) -> optional integrator approval -> market orders per leg.
    The trading key can place and cancel orders and do secure withdrawals to the owner's own address only. */
-const LX={addr:null,prov:null,wname:'',acct:null,key:null,ready:false,data:null,mk:null,mkAt:0,busy:false,log:[]};
+const LX={addr:null,prov:null,wname:'',acct:null,key:null,ready:false,locked:null,data:null,mk:null,mkAt:0,busy:false,log:[]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const pad32=v=>BigInt(v).toString(16).padStart(64,'0');
 const padAddr=a=>a.toLowerCase().replace(/^0x/,'').padStart(64,'0');
@@ -45,11 +45,14 @@ async function scall(name,...a){await signer();const r=await window[name](...a);
 const sselect=()=>scall('_selectClient',LX.acct,CONFIG.lighterChainId,CONFIG.apiKeyIndex);
 const keyId=()=>`gl_key_${CONFIG.lighterChainId}_${LX.addr.toLowerCase()}_${LX.acct}_${CONFIG.apiKeyIndex}`;
 async function registeredPk(){const j=await lget(`apikeys?account_index=${LX.acct}&api_key_index=${CONFIG.apiKeyIndex}`);const k=(j.api_keys||[]).find(x=>x.api_key_index===CONFIG.apiKeyIndex);return k?String(k.public_key).replace(/^0x/,'').toLowerCase():''}
-async function restoreKey(){const k=store.get(keyId(),null);if(!k)return false;const pk=await registeredPk();if(pk!==k.pk.toLowerCase())return false;await scall('_createClientByPrv',k.prv,CONFIG.lighterChainId,LX.acct,0,CONFIG.apiKeyIndex);LX.key=k;return true}
+// the key is read from the encrypted vault (12c-vault.js). With a passphrase or passkey on, it stays locked until opened.
+async function restoreKey(secret){const rec=store.get(keyId(),null);if(!rec||!rec.pk)return false;const pk=await registeredPk();if(pk!==String(rec.pk).toLowerCase())return false;
+  let k;try{k=await vaultOpen(rec,secret)}catch(e){if(e.message==='locked'){LX.locked=rec.prot;return false}if(secret!=null)throw e;return false}
+  await scall('_createClientByPrv',k.prv,CONFIG.lighterChainId,LX.acct,0,CONFIG.apiKeyIndex);LX.key=k;LX.locked=null;return true}
 async function registerKey(){const nonce=await nextNonce();const c=await scall('_createClient',randHex(32),CONFIG.lighterChainId,LX.acct,nonce,CONFIG.apiKeyIndex);
   say('Sign the "Register Lighter Account" message in your wallet');const sig=await personalSign(c.body);await sselect();
   const t=await scall('_signChangePubKey',LX.acct,sig,nonce,CONFIG.apiKeyIndex);await lsend(8,t.txInfo);say('Waiting for Lighter to register the key');
-  for(let i=0;i<40;i++){await sleep(2000);if(await registeredPk()===c.pk.toLowerCase()){LX.key={prv:c.prv,pk:c.pk};store.set(keyId(),LX.key);return}}throw new Error('Lighter has not confirmed the key yet. Press Enable again in a minute.')}
+  for(let i=0;i<40;i++){await sleep(2000);if(await registeredPk()===c.pk.toLowerCase()){LX.key={prv:c.prv,pk:c.pk};LX.locked=null;try{await vaultSave(LX.key,'device')}catch(e){VAULT.mem[keyId()]=LX.key;say('This browser blocks storage, so the trading key lasts for this tab only')}return}}throw new Error('Lighter has not confirmed the key yet. Press Enable again in a minute.')}
 async function approveIntegrator(){const I=CONFIG.integrator;if(!I.account)return;const done=store.get(keyId()+'_int',null);if(done&&done.a===I.account&&done.t===I.takerFee&&done.m===I.makerFee)return;
   const nonce=await nextNonce();const exp=Date.now()+365*86400e3;await sselect();let sig='';
   if(I.takerFee>0||I.makerFee>0){const b=await scall('_getApproveIntegratorTransaction',LX.acct,nonce,CONFIG.apiKeyIndex,I.account,I.takerFee,I.makerFee,0,0,exp);say('Sign the Gapline fee approval in your wallet');sig=await personalSign(b.body)}
@@ -76,7 +79,7 @@ async function connect(name){
 }
 function bindProviderEvents(){if(!LX.prov||LX.prov._glb||!LX.prov.on)return;LX.prov._glb=1;LX.prov.on('accountsChanged',a=>{LX.addr=a&&a[0]||null;LX.acct=null;LX.key=null;LX.ready=false;refreshState()});LX.prov.on('chainChanged',()=>renderAccount())}
 async function refreshState(){
-  LX.ready=false;LX.key=null;LX.acct=null;LX.data=null;
+  LX.ready=false;LX.key=null;LX.locked=null;LX.acct=null;LX.data=null;
   if(!LX.addr){renderAccount();updateConnectBtn();refreshHolder();return}
   renderAccount('Checking your Lighter account');
   try{LX.acct=await findAccount();if(LX.acct!==null){await loadAccount();if(await restoreKey().catch(()=>false))LX.ready=true}say('')}catch(e){say('Could not reach Lighter right now ('+(e.message||e)+'). Reopen this panel to retry.',1)}
@@ -135,6 +138,9 @@ function accountHTML(){const st=stepOf();
    <div class="acrow"><span class="note">USDG in wallet</span><b class="mono" id="acBal">…</b></div>
    <label class="aclbl">Amount, USDG<input class="num" id="acAmt" type="number" min="1" step="1" value="25" inputmode="decimal"></label>
    <button class="btn sig" data-act="deposit" style="width:100%;margin-top:10px">Deposit USDG</button><p class="note" style="margin:8px 0 0">Two wallet confirmations: allow USDG, then deposit. Gas is paid in ETH on Robinhood Chain.</p>${log}`;
+  if(st===2&&LX.locked)return `<h3>Unlock</h3>${head}<p class="sub">Your trading key is locked with ${LX.locked==='passkey'?'a passkey':'a passphrase'}. Open it to trade during this visit.</p>
+   ${LX.locked==='passkey'?'<button class="btn sig" data-act="unlockpk" style="width:100%;margin-top:6px">Unlock with passkey</button>':'<label class="aclbl">Passphrase<input class="num" id="acPass" type="password" autocomplete="current-password"></label><button class="btn sig" data-act="unlock" style="width:100%;margin-top:10px">Unlock</button>'}
+   <button class="lnk" data-act="forget" style="margin:12px auto 0;display:block">Can’t open it? Forget this key and make a new one</button>${log}`;
   if(st===2)return `<h3>Enable</h3>${head}<p class="sub">One signature registers a trading key made in this browser. It can place and cancel orders and can never send your money to anyone else.</p>
    <div class="acrow"><span class="note">Collateral</span><b class="mono">${usd(LX.data&&LX.data.collateral)}</b></div>
    <button class="btn sig" data-act="enable" style="width:100%;margin-top:10px">Enable trading</button>
@@ -142,6 +148,8 @@ function accountHTML(){const st=stepOf();
   const d=LX.data||{};return `<h3>Ready</h3>${head}<div class="acrow"><span class="note">Account value</span><b class="mono">${usd(d.total_asset_value||d.collateral)}</b></div><div class="acrow"><span class="note">Available</span><b class="mono">${usd(d.available_balance)}</b></div>
    <a class="btn sig" href="#build" style="width:100%;margin-top:10px">Build a basket →</a>
    <div class="wg" style="margin-top:8px"><button class="btn ghost sm" data-act="fund">Deposit</button><button class="btn ghost sm" data-act="wd">Withdraw</button></div>
+   <div class="acrow" style="margin-top:10px"><span class="note">Trading key</span><b class="mono" style="font-size:11.5px">${protName((vaultRec()||{}).prot)}</b></div>
+   <div class="wg"><button class="btn ghost sm" data-act="protect">${((vaultRec()||{}).prot||'device')==='device'?'Add a lock':'Change lock'}</button>${((vaultRec()||{}).prot||'device')!=='device'?'<button class="btn ghost sm" data-act="lock">Lock now</button>':''}</div>
    <button class="lnk" data-act="forget" style="margin:10px auto 0;display:block">Forget the trading key on this device</button>${log}`}
 let FUNDMODE=false;
 function renderAccount(msg){if(msg)say(msg);const html=FUNDMODE&&LX.acct!==null?fundMoreHTML():accountHTML();['#wayLogin','#loginCard'].forEach(s=>{const e=$(s);if(e){e.innerHTML=html;bindAccount(e)}});
@@ -154,7 +162,9 @@ function bindAccount(root){root.querySelectorAll('[data-w]').forEach(b=>b.onclic
 async function act(a,root,btn){if(LX.busy&&a!=='back')return;
   if(a==='disc'){const n=LX.wname;store.set('gl_wallet',null);LX.addr=null;LX.prov=null;LX.wname='';if(isPrivy(n))privy().then(P=>P.disconnect(n.slice(6))).catch(()=>{});await refreshState();return}
   if(a==='copyaddr'){try{await navigator.clipboard.writeText(LX.addr);toast('Address copied')}catch(e){toast(LX.addr)}return}
-  if(a==='forget'){store.set(keyId(),null);await refreshState();say('Trading key removed from this device. Press Enable to make a new one.');return}
+  if(a==='protect'){openProtect();return}
+  if(a==='lock'){vaultLock();renderAccount();updateConnectBtn();say('Locked. Unlock to trade again.');return}
+  if(a==='forget'){vaultForget();await refreshState();say('Trading key removed from this device. Press Enable to make a new one.');return}
   if(a==='fund'){FUNDMODE=true;renderAccount();return}if(a==='back'){FUNDMODE=false;renderAccount();return}
   if(a==='wd'){openWithdraw();return}
   LX.busy=true;btn.disabled=true;
@@ -167,7 +177,9 @@ async function act(a,root,btn){if(LX.busy&&a!=='back')return;
       for(let i=0;i<90;i++){const idx=await findAccount().catch(()=>null);if(idx!==null){LX.acct=idx;const d=await loadAccount().catch(()=>null);if(d&&+d.collateral>prevCol+1e-6)break}await sleep(5000)}
       if(LX.acct===null)throw new Error('Deposit confirmed on chain, but Lighter has not credited it yet. Reopen this panel in a few minutes.');
       LX.ready=await restoreKey().catch(()=>false);say('USDG is in your Lighter account')}
-    if(a==='enable'){say('Loading the Lighter signer');await signer();if(!(await restoreKey().catch(()=>false)))await registerKey();await approveIntegrator();LX.ready=true;await loadAccount();say('Trading is on')}
+    if(a==='unlock'||a==='unlockpk'){const pass=a==='unlock'?(root.querySelector('#acPass')||{}).value||'':true;if(a==='unlock'&&!pass)throw new Error('Type your passphrase');say(a==='unlock'?'Opening the key':'Confirm with your passkey');await signer();
+      if(!(await restoreKey(pass)))throw new Error('Could not open the key. Reopen this panel and try again.');LX.ready=true;await loadAccount();say('Unlocked. Trading is on for this visit')}
+    if(a==='enable'){say('Loading the Lighter signer');await signer();if(!(await restoreKey().catch(()=>false))){if(LX.locked)throw new Error('Unlock the key first');await registerKey()}await approveIntegrator();LX.ready=true;await loadAccount();say('Trading is on')}
   }catch(e){say((e&&e.message)||String(e),1)}finally{LX.busy=false;btn.disabled=false;renderAccount();updateConnectBtn()}}
 function wayStep(st){const w=$('#wayo');if(w)w.dataset.step=st}
 /* trading */
@@ -182,21 +194,36 @@ async function undoLegs(deltas){const mk=await marketMeta();const orders=[];
   for(const [s,dv] of Object.entries(deltas)){const meta=mk[s];if(!meta||!dv)continue;const tb=await topOfBook(meta.market_id);const long=dv>0;const ref=long?(tb.bid||+meta.last_trade_price):(tb.ask||+meta.last_trade_price);
     const lim=long?ref*(1-CONFIG.slippage*2):ref*(1+CONFIG.slippage*2);orders.push({s,mid:meta.market_id,base:Math.round(Math.abs(dv)*10**meta.size_decimals),price:Math.round(lim*10**meta.price_decimals),isAsk:long?1:0,reduce:true})}
   return orders.length?placeOrders(orders):[]}
-async function placeOrders(orders){ // orders: [{s,mid,base,price,isAsk,reduce}]
-  let nonce=await nextNonce();await sselect();const I=CONFIG.integrator;const out=[];
+/* leverage: one setting for the whole basket, capped by the leg with the lowest maximum on Lighter.
+   Lighter keeps it per market as an initial margin fraction in 1/10,000 (500 = 5% = 20x) and uses it for new orders. */
+const levMax=m=>Math.max(1,Math.floor(10000/(+m.min_initial_margin_fraction||10000)+1e-9));
+const levImf=(m,lev)=>Math.max(+m.min_initial_margin_fraction||1,Math.min(10000,Math.ceil(10000/lev)));
+async function basketLev(symbols){const mk=await marketMeta();let cap=Infinity,low=null;const per={};
+  for(const s of symbols){const m=mk[s];if(!m)continue;per[s]={max:levMax(m),mmf:(+m.maintenance_margin_fraction||0)/10000};if(per[s].max<cap){cap=per[s].max;low=s}}
+  return {cap:cap===Infinity?null:cap,low,per}}
+async function setLeverage(legs,lev,onStep){const mk=await marketMeta();const pos={};((LX.data&&LX.data.positions)||[]).forEach(p=>pos[p.symbol]=p);const todo=[];
+  for(const g of legs){const m=mk[g.s];if(!m)continue;const tgt=levImf(m,lev);const p=pos[g.s];const cur=p&&+p.initial_margin_fraction>0?Math.round(+p.initial_margin_fraction*100):+m.default_initial_margin_fraction;
+    const open=p&&+p.position;const mode=open&&+p.margin_mode===1?1:0;if(cur!==tgt||(p?+p.margin_mode||0:0)!==mode)todo.push({s:g.s,mid:m.market_id,imf:tgt,mode})}
+  let nonce=await nextNonce();if(!todo.length)return nonce;await sselect();
+  for(const t of todo){onStep&&onStep(`Setting ${lev}x on ${t.s}`);try{const tx=await scall('_signUpdateLeverage',LX.acct,t.mid,t.imf,t.mode,nonce);await lsend(20,tx.txInfo);nonce++}
+    catch(e){throw new Error(`Could not set ${lev}x on ${t.s} (${String(e.message||e).replace(/^Lighter: /,'')}). Nothing was opened.`)}}
+  return nonce}
+async function placeOrders(orders,nonce0){ // orders: [{s,mid,base,price,isAsk,reduce}]
+  let nonce=nonce0!=null?nonce0:await nextNonce();await sselect();const I=CONFIG.integrator;const out=[];
   for(let i=0;i<orders.length;i++){const o=orders[i];try{const t=await scall('_signCreateOrder',LX.acct,o.mid,(Date.now()%1e9)*10+i,String(o.base),String(o.price),o.isAsk,1,0,o.reduce?1:0,'0',0,nonce,I.account||0,I.account?I.takerFee:0,I.account?I.makerFee:0);await lsend(14,t.txInfo);nonce++;out.push({s:o.s,ok:true})}
     catch(e){out.push({s:o.s,ok:false,err:e.message});nonce=await nextNonce().catch(()=>nonce)}}
   return out}
-async function tradeOpen(legs,amount,onStep){ // legs [{s,side,w}] w = share within its side, amount = total notional across both sides
-  if(!LX.ready)throw new Error('Connect and enable trading first');const mk=await marketMeta();await loadAccount();
+async function tradeOpen(legs,amount,onStep,lev){ // legs [{s,side,w}] w = share within its side, amount = total notional across both sides, lev = leverage for every leg
+  if(!LX.ready)throw new Error(LX.locked?'Unlock your trading key first':'Connect and enable trading first');const mk=await marketMeta();await loadAccount();
+  if(lev){lev=Math.max(1,Math.round(lev));const bl=await basketLev(legs.map(g=>g.s));if(bl.cap&&lev>bl.cap)throw new Error(`${bl.low} goes up to ${bl.cap}x on Lighter. Pick ${bl.cap}x or less.`)}
   const sides={l:legs.filter(x=>x.side==='l'),s:legs.filter(x=>x.side==='s')};const per=sides.s.length&&sides.l.length?amount/2:amount;
   const orders=[];let margin=0;
   for(const g of legs){const meta=mk[g.s];if(!meta)throw new Error(`${g.s} is not open for trading on Lighter right now`);const tb=await topOfBook(meta.market_id);const ref=g.side==='l'?(tb.ask||+meta.last_trade_price):(tb.bid||+meta.last_trade_price);if(!ref)throw new Error(`No price for ${g.s}`);
     const notional=per*g.w;const p=legPlan(meta,ref,g.side,notional);if(p.need>p.want*1.08){const minBasket=Math.ceil(p.needUsd/g.w*(sides.s.length&&sides.l.length?2:1)*1.02);throw new Error(`${g.s}: Lighter's smallest order here is about ${usd(p.needUsd)}. Raise the basket to at least ${usd(minBasket)}.`)}
-    margin+=notional*(+meta.default_initial_margin_fraction||5000)/10000;orders.push({s:g.s,mid:meta.market_id,base:p.base,price:p.price,isAsk:g.side==='l'?0:1,reduce:false})}
+    margin+=notional*(lev?levImf(meta,lev):(+meta.default_initial_margin_fraction||5000))/10000;orders.push({s:g.s,mid:meta.market_id,base:p.base,price:p.price,isAsk:g.side==='l'?0:1,reduce:false})}
   const avail=+(LX.data&&LX.data.available_balance)||0;if(margin>avail*1.02)throw new Error(`This basket needs about ${usd(margin)} of margin and ${usd(avail)} is available. Deposit more or lower the amount.`);
-  const before=posMap(LX.data);
-  onStep&&onStep(`Sending ${orders.length} orders to Lighter`);const res=await placeOrders(orders);
+  const before=posMap(LX.data);const n0=lev?await setLeverage(legs,lev,onStep):null;
+  onStep&&onStep(`Sending ${orders.length} orders to Lighter`);const res=await placeOrders(orders,n0);
   // a market order can be accepted and still not fill, so confirm every leg against the account before calling it a basket
   const moved=s=>{const g=legs.find(x=>x.s===s);const dv=(after[s]||0)-(before[s]||0);return g.side==='l'?dv>0:dv<0};let after=before;
   const sent=res.filter(r=>r.ok).map(r=>r.s);
@@ -205,7 +232,7 @@ async function tradeOpen(legs,amount,onStep){ // legs [{s,side,w}] w = share wit
   if(missing.length){const deltas={};legs.forEach(g=>{if(sent.includes(g.s)&&moved(g.s))deltas[g.s]=(after[g.s]||0)-(before[g.s]||0)});let note='';
     if(Object.keys(deltas).length){onStep&&onStep('Closing the legs that did fill');try{const u=await undoLegs(deltas);const fail=u.filter(x=>!x.ok);note=fail.length?` Close ${fail.map(x=>x.s).join(', ')} from Positions.`:` Gapline closed ${Object.keys(deltas).join(', ')} so you are not left on one side.`}catch(e){note=` Close ${Object.keys(deltas).join(', ')} from Positions (${e.message}).`}}
     await loadAccount().catch(()=>{});throw new Error(`Basket not opened. ${missing.join(' · ')}.${note}`)}
-  store.set('gl_baskets_'+LX.acct,[{id:Date.now(),at:new Date().toISOString(),legs:legs.map(g=>({s:g.s,side:g.side,w:g.w})),amt:amount}].concat(store.get('gl_baskets_'+LX.acct,[])).slice(0,40));
+  store.set('gl_baskets_'+LX.acct,[{id:Date.now(),at:new Date().toISOString(),legs:legs.map(g=>({s:g.s,side:g.side,w:g.w})),amt:amount,lev:lev||null}].concat(store.get('gl_baskets_'+LX.acct,[])).slice(0,40));
   return res}
 async function closeMarkets(symbols){const mk=await marketMeta();const d=await loadAccount();const orders=[];
   for(const p of (d.positions||[])){if(!symbols.includes(p.symbol)||!(+p.position))continue;const meta=mk[p.symbol];if(!meta)continue;const tb=await topOfBook(meta.market_id);const long=p.sign===1;const ref=long?(tb.bid||+meta.last_trade_price):(tb.ask||+meta.last_trade_price);
@@ -223,11 +250,11 @@ function openWithdraw(){const d=LX.data||{};openModal(`<h3 style="margin:0 0 6px
 async function livePositionsHTML(){const d=await loadAccount();if(!d)return '<p class="note">Could not read your Lighter account.</p>';
   const pos=(d.positions||[]).filter(p=>+p.position);const up=pos.reduce((a,p)=>a+(+p.unrealized_pnl||0),0);
   const bs=store.get('gl_baskets_'+LX.acct,[]);const open=new Set(pos.map(p=>p.symbol));
-  const rows=pos.map(p=>`<tr><td>${coin(p.symbol)} ${esc(p.symbol)}</td><td class="${p.sign===1?'pos':'dn'}">${p.sign===1?'Long':'Short'}</td><td>${esc(p.position)}</td><td>${esc(p.avg_entry_price)}</td><td>${usd(Math.abs(+p.position_value))}</td><td class="${+p.unrealized_pnl>=0?'pos':'neg'}">${usd(p.unrealized_pnl)}</td><td><button class="btn ghost sm" data-close="${esc(p.symbol)}">Close</button></td></tr>`).join('');
-  const baskets=bs.filter(b=>b.legs.some(g=>open.has(g.s))).map(b=>{const pn=pos.filter(p=>b.legs.some(g=>g.s===p.symbol)).reduce((a,p)=>a+(+p.unrealized_pnl||0),0);return `<div class="panel"><div><div style="display:flex;gap:6px;flex-wrap:wrap">${chips(b.legs.filter(g=>g.side==='l').map(g=>g.s),'l')}${chips(b.legs.filter(g=>g.side==='s').map(g=>g.s),'s')}</div><small>Opened ${new Date(b.at).toLocaleString()} · ${usd(b.amt)}</small></div><div class="mono ${pn>=0?'pos':'neg'}" style="font-weight:700">${usd(pn)}</div><button class="btn ghost sm" data-closeb="${b.legs.map(g=>g.s).join(',')}">Close basket</button></div>`}).join('');
+  const rows=pos.map(p=>`<tr><td>${coin(p.symbol)} ${esc(p.symbol)}</td><td class="${p.sign===1?'pos':'dn'}">${p.sign===1?'Long':'Short'}</td><td>${esc(p.position)}</td><td>${esc(p.avg_entry_price)}</td><td>${usd(Math.abs(+p.position_value))}</td><td class="mono">${+p.initial_margin_fraction>0?Math.round(100/+p.initial_margin_fraction)+'x':'—'}</td><td>${+p.liquidation_price>0?esc(fp(+p.liquidation_price)):'—'}</td><td class="${+p.unrealized_pnl>=0?'pos':'neg'}">${usd(p.unrealized_pnl)}</td><td><button class="btn ghost sm" data-close="${esc(p.symbol)}">Close</button></td></tr>`).join('');
+  const baskets=bs.filter(b=>b.legs.some(g=>open.has(g.s))).map(b=>{const pn=pos.filter(p=>b.legs.some(g=>g.s===p.symbol)).reduce((a,p)=>a+(+p.unrealized_pnl||0),0);return `<div class="panel"><div><div style="display:flex;gap:6px;flex-wrap:wrap">${chips(b.legs.filter(g=>g.side==='l').map(g=>g.s),'l')}${chips(b.legs.filter(g=>g.side==='s').map(g=>g.s),'s')}</div><small>Opened ${new Date(b.at).toLocaleString()} · ${usd(b.amt)}${b.lev?' · '+b.lev+'x':''}</small></div><div class="mono ${pn>=0?'pos':'neg'}" style="font-weight:700">${usd(pn)}</div><button class="btn ghost sm" data-closeb="${b.legs.map(g=>g.s).join(',')}">Close basket</button></div>`}).join('');
   return `<div class="st3" style="margin:0 0 12px"><div class="panel"><div class="lbl">Account value</div><b>${usd(d.total_asset_value||d.collateral)}</b><span class="note">Lighter #${LX.acct}</span></div><div class="panel"><div class="lbl">Available</div><b>${usd(d.available_balance)}</b><span class="note">free margin</span></div><div class="panel"><div class="lbl">Unrealized</div><b class="${up>=0?'pos':'neg'}">${usd(up)}</b><span class="note">${pos.length} open positions</span></div></div>
    ${baskets?`<div class="lbl" style="margin:6px 0 8px">Baskets</div><div class="trk" style="margin:0 0 14px">${baskets}</div>`:''}
-   <div class="panel" style="padding:10px 14px"><div class="lbl" style="color:var(--ink)">Positions on Lighter</div>${pos.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Value</th><th>Unrealized</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">No open positions.</p>'}</div><p class="aclog" id="posLog"></p>`}
+   <div class="panel" style="padding:10px 14px"><div class="lbl" style="color:var(--ink)">Positions on Lighter</div>${pos.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Market</th><th>Side</th><th>Size</th><th>Entry</th><th>Value</th><th>Lev.</th><th>Liq. price</th><th>Unrealized</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">No open positions.</p>'}</div><p class="aclog" id="posLog"></p>`}
 function bindLive(root){const log=(t,b)=>{const e=root.querySelector('#posLog');if(e){e.textContent=t;e.className='aclog'+(b?' bad':'')}};
   const run=async(syms)=>{try{log('Closing '+syms.join(', '));const r=await closeMarkets(syms);const bad=r.filter(x=>!x.ok);log(bad.length?bad.map(x=>x.s+': '+x.err).join(' · '):'Close orders sent',bad.length>0);setTimeout(()=>RENDER[CUR]&&RENDER[CUR](),2500)}catch(e){log(e.message,1)}};
   root.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>run([b.dataset.close]));root.querySelectorAll('[data-closeb]').forEach(b=>b.onclick=()=>run(b.dataset.closeb.split(',')))}

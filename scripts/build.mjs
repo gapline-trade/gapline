@@ -9,7 +9,7 @@ const parts = readdirSync(new URL('src/', root)).sort();
 
 const html = parts.filter((f) => f.endsWith('.html')).map((f) => read('src/' + f)).join('');
 const js = parts.filter((f) => f.endsWith('.js')).map((f) => read('src/' + f)).join('');
-let page = html + '<script>\n' + js + '</script>\n</body>\n</html>\n';
+let page = html + '<script>\n' + read('scripts/pq.bundle.js').trim() + '\n</script>\n<script>\n' + js + '</script>\n</body>\n</html>\n';
 
 // Privy (Email/Google sign-in, WalletConnect): scripts/privy.bundle.js is copied to dist/privy-<hash>.js.
 // The page loads it from this repo on jsDelivr, so upload that file to GitHub before deploying the Worker.
@@ -27,7 +27,9 @@ if (existsSync(bundle)) {
 }
 
 const og = readFileSync(new URL('scripts/og.jpg', root)).toString('base64');
-const worker = read('scripts/worker.template.js').replace('__HTML__', () => JSON.stringify(page)).replace('__OG__', () => og);
+// ML-DSA (post-quantum signatures for Calls): the Worker signs with it, the page checks with it. Built by build-pq.mjs.
+const pq = read('scripts/pq.bundle.js').trim();
+const worker = read('scripts/worker.template.js').replace('__HTML__', () => JSON.stringify(page)).replace('__OG__', () => og).replace('/*__PQ__*/', () => pq);
 
 writeFileSync(new URL('dist/index.html', root), page);
 writeFileSync(new URL('dist/worker.js', root), worker);

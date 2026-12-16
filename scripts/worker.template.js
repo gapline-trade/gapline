@@ -2,6 +2,10 @@
 // Serves the app, pair links (/p/NVDA-AMD) and the Calls API (/api/calls).
 // Calls need a D1 database bound to this Worker as DB (Settings -> Bindings -> D1 database, variable name DB).
 // Without it the app still runs and the Calls page says posting is switching on.
+// Each call is also signed by this Worker with ML-DSA-65 (FIPS 204, post-quantum). The signing seed is made on
+// first use and kept in that D1 database. To supply your own, add a secret PQ_SEED (64 hex characters) before the first call.
+/*__PQ__*/
+try { GaplinePQ.warm(); } catch (e) {}
 const HTML = __HTML__;
 const OG_JPG = '__OG__';
 
@@ -15,13 +19,14 @@ const CFG = {
 const CALLS_RULES = { minTier: 1, perDay: { 1: 2, 2: 5 }, whyMin: 12, whyMax: 240, legsMax: 4, skewMs: 10 * 60e3, holder: 100000, core: 1000000 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
-      if (path === '/api/calls' && request.method === 'GET') return await listCalls(env);
-      if (path === '/api/calls' && request.method === 'POST') return await postCall(request, env);
-      if (path === '/api/calls/close' && request.method === 'POST') return await closeCall(request, env);
+      if (path === '/api/calls' && request.method === 'GET') return await listCalls(env, ctx);
+      if (path === '/api/calls' && request.method === 'POST') return await postCall(request, env, ctx);
+      if (path === '/api/calls/close' && request.method === 'POST') return await closeCall(request, env, ctx);
+      if (path === '/api/pq-key' && request.method === 'GET') return await pqKey(env);
       if (path.startsWith('/api/')) return json({ error: 'not_found', message: 'Unknown endpoint' }, 404);
       if (path === '/og.jpg') return new Response(Uint8Array.from(atob(OG_JPG), (c) => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400' } });
       const pm = path.match(/^\/p\/([A-Za-z0-9,+]{1,60}-[A-Za-z0-9,+]{1,60})\/?$/);
@@ -131,6 +136,8 @@ async function db(env) {
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, author TEXT NOT NULL, tier INTEGER NOT NULL, long TEXT NOT NULL, short TEXT NOT NULL, why TEXT NOT NULL, entry TEXT NOT NULL, t INTEGER NOT NULL, msg TEXT NOT NULL, sig TEXT NOT NULL, closed_t INTEGER, exit TEXT, close_msg TEXT, close_sig TEXT)').run();
     await env.DB.prepare('CREATE INDEX IF NOT EXISTS calls_t ON calls (t)').run();
     await env.DB.prepare('CREATE INDEX IF NOT EXISTS calls_author ON calls (author, t)').run();
+    try { await env.DB.prepare('ALTER TABLE calls ADD COLUMN pq_sig TEXT').run(); } catch (e) {}
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
     SCHEMA = true;
   }
   return env.DB;
@@ -145,19 +152,59 @@ function fields(msg, head) {
   return f;
 }
 function rowOut(r) {
-  return { id: r.id, author: r.author, tier: r.tier, long: r.long.split(','), short: r.short.split(','), why: r.why, entry: JSON.parse(r.entry), t: r.t, closed_t: r.closed_t || null, exit: r.exit ? JSON.parse(r.exit) : null, msg: r.msg, sig: r.sig };
+  return { id: r.id, author: r.author, tier: r.tier, long: r.long.split(','), short: r.short.split(','), why: r.why, entry: JSON.parse(r.entry), t: r.t, closed_t: r.closed_t || null, exit: r.exit ? JSON.parse(r.exit) : null, msg: r.msg, sig: r.sig, close_msg: r.close_msg || null, close_sig: r.close_sig || null, pq_sig: r.pq_sig || null };
 }
-async function listCalls(env) {
+async function listCalls(env, ctx) {
   const D = await db(env); if (!D) return off();
   const { results } = await D.prepare('SELECT * FROM calls ORDER BY t DESC LIMIT 300').all();
+  if (ctx && (results || []).some((r) => !r.pq_sig)) ctx.waitUntil(sealPending(env, D).catch(() => {}));
   return json({ calls: (results || []).map(rowOut), rules: { minTier: CALLS_RULES.minTier, perDay: CALLS_RULES.perDay } }, 200, 'public, max-age=10');
+}
+
+/* ---- ML-DSA-65 seal on every call: post-quantum proof that the record came from Gapline and was not changed ----
+   The signed text is rebuilt the same way in the page (pqText in 12b-calls.js), which checks it with /api/pq-key. */
+let PQKEYS = null;
+async function pqKeys(env, D) {
+  if (PQKEYS) return PQKEYS;
+  let seedHex = env && typeof env.PQ_SEED === 'string' && /^[0-9a-fA-F]{64}$/.test(env.PQ_SEED.trim()) ? env.PQ_SEED.trim().toLowerCase() : null;
+  if (!seedHex) {
+    const fresh = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await D.prepare('INSERT OR IGNORE INTO meta (k, v) VALUES (?, ?)').bind('mldsa65_seed', fresh).run();
+    const row = await D.prepare('SELECT v FROM meta WHERE k = ?').bind('mldsa65_seed').first();
+    seedHex = row && row.v;
+  }
+  const seed = Uint8Array.from(seedHex.match(/../g), (h) => parseInt(h, 16));
+  const k = GaplinePQ.keygen(seed);
+  const pk = GaplinePQ.b64(k.publicKey);
+  const fp = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', k.publicKey))).slice(0, 32);
+  PQKEYS = { sk: k.secretKey, pk, fp };
+  return PQKEYS;
+}
+function pqText(r) {
+  return 'gapline-call-v1\n' + JSON.stringify([r.id, r.author, r.tier, r.long, r.short, r.why, r.entry, r.t, r.msg, r.sig, r.closed_t || 0, r.exit || '', r.close_sig || '']);
+}
+async function seal(env, D, id) {
+  const r = await D.prepare('SELECT * FROM calls WHERE id = ?').bind(id).first();
+  if (!r) return;
+  const K = await pqKeys(env, D);
+  const sig = GaplinePQ.sign(pqText(r), K.sk);
+  await D.prepare('UPDATE calls SET pq_sig = ? WHERE id = ? AND closed_t IS ?').bind(sig, id, r.closed_t === undefined ? null : r.closed_t).run();
+}
+async function sealPending(env, D) {
+  const { results } = await D.prepare('SELECT id FROM calls WHERE pq_sig IS NULL ORDER BY t DESC LIMIT 2').all();
+  for (const r of results || []) await seal(env, D, r.id);
+}
+async function pqKey(env) {
+  const D = await db(env); if (!D) return off();
+  const K = await pqKeys(env, D);
+  return json({ alg: GaplinePQ.alg, standard: 'FIPS 204', context: 'gapline-calls-v1', publicKey: K.pk, fingerprint: K.fp }, 200, 'public, max-age=300');
 }
 async function readBody(request) {
   const text = await request.text();
   if (text.length > 4000) return null;
   try { const j = JSON.parse(text); return j && typeof j.msg === 'string' && typeof j.sig === 'string' ? j : null; } catch (e) { return null; }
 }
-async function postCall(request, env) {
+async function postCall(request, env, ctx) {
   const D = await db(env); if (!D) return off();
   const body = await readBody(request); if (!body) return bad('The call could not be read.');
   const f = fields(body.msg, 'Gapline call');
@@ -189,9 +236,10 @@ async function postCall(request, env) {
   try {
     await D.prepare('INSERT INTO calls (id, author, tier, long, short, why, entry, t, msg, sig) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, wallet, tier, L.join(','), S.join(','), why, JSON.stringify(entry), now, body.msg, body.sig).run();
   } catch (e) { return bad('This call was already posted.', 'duplicate', 409); }
+  if (ctx) ctx.waitUntil(seal(env, D, id).catch(() => {}));
   return json({ ok: true, call: rowOut({ id, author: wallet, tier, long: L.join(','), short: S.join(','), why, entry: JSON.stringify(entry), t: now, msg: body.msg, sig: body.sig }) }, 201);
 }
-async function closeCall(request, env) {
+async function closeCall(request, env, ctx) {
   const D = await db(env); if (!D) return off();
   const body = await readBody(request); if (!body) return bad('The request could not be read.');
   const f = fields(body.msg, 'Gapline close');
@@ -208,6 +256,7 @@ async function closeCall(request, env) {
   const px = await lighterPrices();
   const exit = {};
   for (const s of row.long.split(',').concat(row.short.split(','))) { if (!(px[s] > 0)) return bad(`${s} is not trading on Lighter right now, so the exit can't be priced. Try again later.`); exit[s] = px[s]; }
-  await D.prepare('UPDATE calls SET closed_t = ?, exit = ?, close_msg = ?, close_sig = ? WHERE id = ? AND closed_t IS NULL').bind(now, JSON.stringify(exit), body.msg, body.sig, row.id).run();
+  await D.prepare('UPDATE calls SET closed_t = ?, exit = ?, close_msg = ?, close_sig = ?, pq_sig = NULL WHERE id = ? AND closed_t IS NULL').bind(now, JSON.stringify(exit), body.msg, body.sig, row.id).run();
+  if (ctx) ctx.waitUntil(seal(env, D, row.id).catch(() => {}));
   return json({ ok: true });
 }

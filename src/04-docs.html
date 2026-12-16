@@ -53,7 +53,7 @@ body.docs .bar .dl{display:flex}
 <section class="route" data-route="docs">
  <div class="dg">
   <nav class="dside" id="dside">
-   <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a>
+   <div class="lbl">Start</div><a href="#d-pair">A pair trade</a><a href="#d-in">Getting in</a><a href="#d-safe">Your funds, your account</a><a href="#d-pq">Post-quantum security</a>
    <div class="lbl">Trade</div><a href="#d-pick">Pick sides</a><a href="#d-match">The match</a><a href="#d-links">Pair links</a><a href="#d-term">The terminal</a><a href="#d-pf">Portfolio</a>
    <div class="lbl">Read the market</div><a href="#d-data">The data</a><a href="#d-spikes">Spikes</a><a href="#d-chase">Sectors and Chase</a><a href="#d-mkts">Markets</a><a href="#d-ideas">Ideas</a><a href="#d-calls">Calls</a>
    <div class="lbl">Money</div><a href="#d-fees">Fees</a><a href="#d-gapl">$GAPL</a><a href="#d-hold">Holder perks</a>
@@ -91,8 +91,15 @@ body.docs .bar .dl{display:flex}
    <section class="ds" id="d-safe"><h2>Your funds, your account</h2><p>Orders execute inside your own Lighter account. The app's key is limited to trading, and withdrawals only go back to you.</p>
     <div class="ex"><div class="flow"><div class="bx"><b>Robinhood Chain wallet</b><span class="mut">Same address. Gas in ETH, chain ID 4663.</span></div><div class="ar">Fund →<br>← Withdraw<br><small>only by you</small></div><div class="bx"><b>Your Lighter account</b><span class="mut">USDG margin · long legs · short legs</span><br><span class="pos" style="font-size:12px">Trading key: trades; withdrawals return to you</span></div></div></div>
     <div class="dlr"><b>Trading key</b><span>Created with a single signature during Enable. Its job is placing and closing orders.</span></div>
-    <div class="dlr"><b>Where the key lives</b><span>Made in your browser and stored on this device only. Forget it any time from the account panel; Enable makes a new one.</span></div><div class="dlr"><b>Withdraw</b><span>A secure withdrawal sends USDG back to your own address on Robinhood Chain. Once Lighter posts its next batch, claim it to your wallet from the same panel.</span></div>
+    <div class="dlr"><b>Where the key lives</b><span>Made in your browser and stored on this device only, encrypted with AES-256-GCM. Add a passkey or a passphrase from the account panel and it opens only after you confirm. Forget it any time; Enable makes a new one.</span></div><div class="dlr"><b>Withdraw</b><span>A secure withdrawal sends USDG back to your own address on Robinhood Chain. Once Lighter posts its next batch, claim it to your wallet from the same panel.</span></div>
     <div class="dlr"><b>The keeper</b><span>Coming soon: stops, ratio orders and rebalancing that run even after you close the tab.</span></div>
+   </section>
+
+   <section class="ds" id="d-pq"><h2>Post-quantum security</h2><p>Three parts of Gapline use cryptography built for the quantum era, and each one can be checked.</p>
+    <div class="dlr"><b>Connection</b><span>gapline.trade negotiates X25519MLKEM768, a hybrid key exchange with ML-KEM (FIPS 203), over TLS 1.3 in browsers that support it, such as Chrome 131 and later. Check it at gapline.trade/cdn-cgi/trace: the line kex=X25519MLKEM768.</span></div>
+    <div class="dlr"><b>Trading key</b><span>Kept encrypted with AES-256-GCM under a device key that no script can read out. A passkey (WebAuthn PRF) or a passphrase (PBKDF2-SHA-256, 600,000 rounds) adds a second lock. AES-256 and SHA-256 hold up against known quantum attacks.</span></div>
+    <div class="dlr"><b>Calls record</b><span>Every call is sealed by Gapline with ML-DSA-65, the lattice signature in FIPS 204. Your browser checks each seal against the public key at gapline.trade/api/pq-key and shows ML-DSA ✓ when it matches.</span></div>
+    <div class="dlr"><b>Scope</b><span>These layers cover the connection, the key stored in your browser and the Calls record. Wallet signatures and Lighter's order signing follow their own standards.</span></div>
    </section>
 
    <section class="ds" id="d-pick"><h2>Pick sides</h2><p>Swipe right for long, left for short. The card lands on that side.</p>
@@ -116,7 +123,8 @@ body.docs .bar .dl{display:flex}
    <section class="ds" id="d-term"><h2>The terminal</h2><p>Set weights, size and exits in one place. Open fires every leg at once.</p>
     <div class="dlr"><b>Weights</b><span>Equal, or Balanced risk which sizes each leg by the inverse of its volatility. Or type your own %.</span></div>
     <div class="dlr"><b>Ratio</b><span>A single line of long divided by short, with your target and stop marked on it.</span></div>
-    <div class="dlr"><b>Amount</b><span>Lighter's smallest order is about $10 per leg, so a two-sided basket starts around $25. The top end is your free margin.</span></div>
+    <div class="dlr"><b>Size</b><span>The whole position across both sides. Lighter's smallest order is about $10 per leg, so a two-sided basket starts around $25. Margin is size divided by leverage.</span></div>
+    <div class="dlr"><b>Leverage</b><span>One setting for the whole basket, from 1x up to the lowest maximum among its legs on Lighter: for example 50x on BTC, 20x on NVDA, 10x on MU and 3x on meme perps. Gapline sets it on each market just before the orders go out, then shows the margin and roughly how far the pair can move against you before that margin is used up. Cross margin: free balance in your account backs it too.</span></div>
     <div class="dlr"><b>Exits</b><span>Pick a target and a stop, each as a % change in the ratio. Leave a field blank to skip that exit.</span></div>
    </section>
 
@@ -160,6 +168,7 @@ body.docs .bar .dl{display:flex}
     <div class="dlr"><b>Prices</b><span>The server records Lighter's last price for every leg at the minute the call is posted, so an entry can't be chosen after the fact.</span></div>
     <div class="dlr"><b>The record</b><span>Calls can't be edited or deleted. The author can close a call: the exit is recorded at Lighter's price at that minute, and early exits count toward the record. The signed message is stored with each call, so anyone can check who posted it.</span></div>
     <div class="dlr"><b>Result</b><span>Equal weight: the average move of the long legs minus the average move of the short legs, from entry to exit, or to now while the call is open. Funding and trading costs are not included.</span></div>
+    <div class="dlr"><b>Seal</b><span>Each call also carries an ML-DSA-65 seal from Gapline, a post-quantum signature over the whole record. Your browser checks it; tap the ML-DSA badge for the details.</span></div>
     <div class="dlr"><b>Follow</b><span>Following an author is kept in your browser and collects their calls in one tab. Check pair loads a call's basket into the match.</span></div>
    </section>
 

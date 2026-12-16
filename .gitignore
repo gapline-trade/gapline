@@ -1,4 +1,3 @@
+privy/node_modules/
+pq/node_modules/
 node_modules/
-.DS_Store
-Thumbs.db
-*.log

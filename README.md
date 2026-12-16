@@ -34,14 +34,15 @@ Also: pair links (`/p/NVDA-AMD` opens that pair's match), a pair of the day on t
 1. **Connect** a wallet (MetaMask, Rabby, Coinbase Wallet, Robinhood Wallet, Bitget Wallet or any browser wallet), scan a QR code with a mobile wallet through WalletConnect, or sign in with email or Google to get a self-custodial wallet made by [Privy](https://privy.io). Gapline switches it to Robinhood Chain (chain ID 4663).
 2. **Fund** your own Lighter account by depositing USDG on Robinhood Chain into the Lighter contract. Your margin stays in your Lighter account.
 3. **Enable** trading with one wallet signature. This registers a Lighter API key (slot 222) that signs orders from this browser. Withdrawals signed with it can only go back to your own wallet address.
-4. **Trade.** Each leg of a basket is sent to Lighter as a market order (IOC, up to 1% slippage). Closing sends reduce-only orders for every leg.
+4. **Trade.** Pick one leverage for the basket, from 1x up to the lowest maximum among its legs on Lighter. Gapline sends Lighter's UpdateLeverage for any leg that needs it, then each leg as a market order (IOC, up to 1% slippage). Closing sends reduce-only orders for every leg.
 
 ## Security model
 
 - **Non-custodial.** Funds sit in your own Lighter account. Gapline never holds them.
 - **Official signer.** Orders are signed by the official Lighter signer (`lighter-go` v1.0.14, WebAssembly build). The page downloads it from jsDelivr and checks its SHA-256 against a pinned hash before using it.
 - **Privy loads only on request.** Email/Google sign-in and WalletConnect come from Privy's SDK, built into `dist/privy-<hash>.js`. The page fetches it only when someone picks one of those options, from this repo on jsDelivr, and the browser checks it against a pinned SHA-384 (subresource integrity) before running it.
-- **Your key stays in your browser.** The trading key is kept in this browser's local storage and is never sent anywhere. "Forget key" in the account panel removes it.
+- **Your key stays in your browser, encrypted.** The trading key is stored with AES-256-GCM under a non-extractable WebCrypto key kept in IndexedDB, never as plain text and never sent anywhere. A passkey (WebAuthn PRF) or a passphrase (PBKDF2-SHA-256, 600,000 rounds) can add a second lock; then the key is opened once per visit and held only in memory. Keys saved by older versions are encrypted on the next visit. "Forget key" in the account panel removes it.
+- **Post-quantum where it counts.** gapline.trade negotiates X25519MLKEM768 (hybrid ML-KEM) over TLS 1.3 through Cloudflare. The trading key uses AES-256. Every call is sealed by the Worker with ML-DSA-65 (FIPS 204, [@noble/post-quantum](https://github.com/paulmillr/noble-post-quantum)) and the page checks each seal against `/api/pq-key`.
 - **One official site.** The only official Gapline site is **gapline.trade** and the only official account is **@gaplinetrade**. A fork can change any of this code, so never sign the "Register Lighter Account" message on another domain.
 
 See [SECURITY.md](SECURITY.md) to report a problem.
@@ -67,7 +68,7 @@ Then open `dist/index.html` in a browser.
 3. In Cloudflare, open **Workers & Pages**, create or open a Worker, and choose **Edit code**.
 4. Replace everything in the editor with the contents of `dist/worker.js` and click **Deploy**.
 
-The Worker serves the page, pair links (`/p/LONG-SHORT`, with their own preview text) and the Calls API (`/api/calls`). No secrets are needed.
+The Worker serves the page, pair links (`/p/LONG-SHORT`, with their own preview text), the Calls API (`/api/calls`) and the ML-DSA public key for call seals (`/api/pq-key`). No secrets are needed: the ML-DSA signing seed is created on the first request and kept in the D1 database. To supply your own instead, add a secret `PQ_SEED` (64 hex characters) before the first call is posted.
 
 Calls store their record in a Cloudflare D1 database:
 
@@ -106,10 +107,12 @@ src/            the page, split into parts that are joined in name order
   10-core.js      settings, data, router, home
   11-views.js     Build, Ideas, Markets, Portfolio, Positions
   12-trading.js   wallet, Lighter account, signing, orders, holder perks
-  12b-calls.js    Calls: feed, posting, closing
+  12b-calls.js    Calls: feed, posting, closing, ML-DSA seal check
+  12c-vault.js    encrypted storage for the trading key (AES-256-GCM, passkey, passphrase)
   13-init.js      start-up
-scripts/        build scripts, Worker template (pair links, Calls API), prebuilt Privy bundle
+scripts/        build scripts, Worker template (pair links, Calls API), prebuilt Privy and ML-DSA bundles
 privy/          source of the Privy bridge (entry.jsx) and its package.json
+pq/             source of the ML-DSA bundle (entry.js) and its package.json; rebuild with scripts/build-pq.mjs
 dist/           built files (index.html, worker.js)
 brand/          logo
 ```

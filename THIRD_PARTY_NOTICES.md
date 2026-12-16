@@ -8,6 +8,10 @@ Gapline's own code is under the MIT license (see LICENSE). It also uses the foll
 
 Built from `privy/entry.jsx` with `@privy-io/react-auth` 3.53.1, React 18, viem, WalletConnect and their dependencies. Licenses: Apache-2.0 (Privy, WalletConnect/Reown), MIT (React, viem and most others). Each package's own license file is in `privy/node_modules/<package>` after `npm install`. Source: https://github.com/privy-io · https://www.npmjs.com/package/@privy-io/react-auth
 
+### @noble/post-quantum and @noble/hashes (`scripts/pq.bundle.js`, inlined in `dist/index.html` and `dist/worker.js`)
+
+ML-DSA-65 (FIPS 204) used to sign and check the Calls record. Built from `pq/entry.js` with `@noble/post-quantum` 0.8.0 and `@noble/hashes`. License: MIT, Copyright (c) Paul Miller (https://paulmillr.com). Source: https://github.com/paulmillr/noble-post-quantum
+
 ### Go WebAssembly runtime (`wasm_exec.js`)
 
 Included in `src/06-go-runtime.html`. It loads the Lighter signer, which is compiled from Go.

@@ -1,0 +1,13 @@
+{
+  "name": "gapline-pq",
+  "private": true,
+  "description": "ML-DSA (FIPS 204) for signing and checking the Calls record. Bundled into scripts/pq.bundle.js by scripts/build-pq.mjs.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@noble/post-quantum": "0.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
